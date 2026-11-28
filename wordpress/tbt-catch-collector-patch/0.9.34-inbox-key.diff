@@ -1,0 +1,158 @@
+diff -ruN v0933/tbt-catch-collector-ai/README.md new/tbt-catch-collector-ai/README.md
+--- v0933/tbt-catch-collector-ai/README.md	2026-11-28 16:51:18.646593884 +0000
++++ new/tbt-catch-collector-ai/README.md	2026-11-28 16:51:18.702526149 +0000
+@@ -77,3 +77,8 @@
+ 
+ ## 0.9.33
+ - `/inbox`：`date`・`posted_at` が無いときに「今日」とみなすのをやめた。本文の頭の日付（「11/28(土)」など）を使い、それも無ければ断る。前の日の投稿を今日の釣果として入れないため。
++
++## 0.9.34
++- `/inbox` に受け口専用の鍵を追加：`Authorization: Bearer <鍵>`（Authorization を落とすサーバー向けに `X-TBTCC-Key` も可）。
++  - 鍵は「ツール → 長谷川丸の受け口」で管理者が発行・発行し直し・取り消し。鍵は発行したときに1回だけ表示し、サイトには SHA-256 のハッシュだけを残す。
++  - 鍵でできるのは受け口へ送る・見ることだけ。同じ画面に、届いた分と読み取り結果の一覧。
+diff -ruN v0933/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php new/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php
+--- v0933/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php	2026-11-28 16:51:18.646467324 +0000
++++ new/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php	2026-11-28 16:51:18.701589557 +0000
+@@ -12,8 +12,10 @@
+  *   POST /wp-json/tbtcc/v1/inbox   送る（長谷川丸の1日分だけ。ほかの船宿・ほかの日は変えない）
+  *   GET  /wp-json/tbtcc/v1/inbox?date=YYYY-MM-DD   届いている中身を見る
+  *
+- * 権限は tbtcc_send_catch。管理者と、権限グループ「釣果の送信だけ（外部ツール用）」だけが持つ。
+- * 認証は WordPress のアプリケーションパスワード。
++ * 送れるのは、受け口専用の鍵（Authorization: Bearer <鍵>）を付けた送信（0.9.34）か、
++ * 権限 tbtcc_send_catch を持つユーザー（管理者と、権限グループ「釣果の送信だけ（外部ツール用）」）。
++ * 鍵は「ツール → 長谷川丸の受け口」で管理者が発行する。表示は発行したときの1回だけ。サイトにはハッシュだけを残す。
++ * 鍵でできるのは、この受け口へ送る・見ることだけ（ログイン・記事・設定には使えない）。
+  *
+  * テーマ側の /wp-json/tbt/v1/catch は1日分を丸ごと差し替える口なので、外部ツールには使わせない。
+  */
+@@ -23,6 +25,7 @@
+     const CAP  = 'tbtcc_send_catch';
+     const ROLE = 'tbtcc_sender';
+     const OPT  = 'tbtcc_inbox';
++    const KEY_OPT = 'tbtcc_inbox_key';   // ['hash' => sha256, 'at' => 発行日時, 'tail' => 末尾4文字（見分け用）]
+     /** いまは長谷川丸だけ受け取る。 */
+     const BOATS = ['hasegawa' => '長谷川丸'];
+     const METHODS = ['tenya', 'tenbin', 'lure', 'unknown'];
+@@ -30,6 +33,86 @@
+     public static function init(){
+         add_action('init', [self::class, 'ensure_role']);
+         add_action('rest_api_init', [self::class, 'register_routes']);
++        add_action('admin_menu', [self::class, 'menu']);
++        add_action('admin_post_tbtcc_inbox_key', [self::class, 'issue_key']);
++    }
++
++    /* ---------- 受け口専用の鍵 ---------- */
++
++    private static function bearer(){
++        $h = '';
++        foreach (['HTTP_AUTHORIZATION', 'REDIRECT_HTTP_AUTHORIZATION'] as $k) { if (!empty($_SERVER[$k])) { $h = (string)$_SERVER[$k]; break; } }
++        if ($h === '' && function_exists('getallheaders')) { foreach ((array)getallheaders() as $k => $v) { if (strtolower($k) === 'authorization') { $h = (string)$v; break; } } }
++        if (preg_match('/^\s*Bearer\s+([A-Za-z0-9_\-]{20,200})\s*$/', $h, $m)) return $m[1];
++        $x = (string)($_SERVER['HTTP_X_TBTCC_KEY'] ?? '');   // Authorization を落とすサーバー向けの予備
++        return preg_match('/^[A-Za-z0-9_\-]{20,200}$/', $x) ? $x : '';
++    }
++
++    private static function key_ok(){
++        $k = get_option(self::KEY_OPT, null);
++        if (!is_array($k) || empty($k['hash'])) return false;
++        $t = self::bearer();
++        return $t !== '' && hash_equals((string)$k['hash'], hash('sha256', $t));
++    }
++
++    public static function menu(){
++        add_management_page('長谷川丸の受け口', '長谷川丸の受け口', 'manage_options', 'tbtcc-inbox', [self::class, 'page']);
++    }
++
++    /** 管理者が鍵を発行する（前の鍵はその場で使えなくなる）。鍵は1回だけ画面に出す。 */
++    public static function issue_key(){
++        if (!current_user_can('manage_options')) wp_die('権限がありません');
++        check_admin_referer('tbtcc_inbox_key');
++        if (!empty($_POST['revoke'])) {
++            delete_option(self::KEY_OPT);
++            TBTCC_Runner::log('inbox key revoked', ['user' => wp_get_current_user()->user_login]);
++            wp_safe_redirect(admin_url('tools.php?page=tbtcc-inbox&revoked=1')); exit;
++        }
++        $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
++        update_option(self::KEY_OPT, ['hash' => hash('sha256', $token), 'at' => current_time('mysql'), 'tail' => substr($token, -4)], false);
++        set_transient('tbtcc_inbox_key_once_' . get_current_user_id(), $token, 10 * MINUTE_IN_SECONDS);
++        TBTCC_Runner::log('inbox key issued', ['user' => wp_get_current_user()->user_login]);
++        wp_safe_redirect(admin_url('tools.php?page=tbtcc-inbox&issued=1')); exit;
++    }
++
++    public static function page(){
++        if (!current_user_can('manage_options')) return;
++        $k = get_option(self::KEY_OPT, null);
++        $once = get_transient('tbtcc_inbox_key_once_' . get_current_user_id());
++        if ($once) delete_transient('tbtcc_inbox_key_once_' . get_current_user_id());
++        echo '<div class="wrap"><h1>長谷川丸の受け口（外部ツール用）</h1>';
++        echo '<p>Muse などの外部ツールが、長谷川丸の投稿の本文を <code>POST ' . esc_html(rest_url('tbtcc/v1/inbox')) . '</code> に送るための鍵です。鍵でできるのは、この受け口へ送ることだけです（ログイン・記事・設定には使えません）。</p>';
++        if ($once) {
++            echo '<div class="notice notice-success"><p><b>新しい鍵です。この画面を離れると二度と表示されません。</b>いま外部ツールの安全な入力欄に入れてください。</p>';
++            echo '<p><input type="text" readonly value="' . esc_attr($once) . '" style="width:100%;max-width:640px;font-family:monospace" onclick="this.select()"></p>';
++            echo '<p>送り方：ヘッダー <code>Authorization: Bearer （この鍵）</code></p></div>';
++        }
++        if (!empty($_GET['revoked'])) echo '<div class="notice notice-warning"><p>鍵を取り消しました。外部ツールからは送れなくなりました。</p></div>';
++        echo '<h2>いまの鍵</h2><p>' . (is_array($k) && !empty($k['hash']) ? ('発行：' . esc_html($k['at'] ?? '') . '（末尾 …' . esc_html($k['tail'] ?? '') . '）') : 'まだ発行していません') . '</p>';
++        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="display:inline-block;margin-right:12px">';
++        wp_nonce_field('tbtcc_inbox_key'); echo '<input type="hidden" name="action" value="tbtcc_inbox_key">';
++        submit_button(is_array($k) ? '鍵を発行し直す（前の鍵は使えなくなります）' : '鍵を発行する', 'primary', 'submit', false);
++        echo '</form>';
++        if (is_array($k)) {
++            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="display:inline-block">';
++            wp_nonce_field('tbtcc_inbox_key'); echo '<input type="hidden" name="action" value="tbtcc_inbox_key"><input type="hidden" name="revoke" value="1">';
++            submit_button('鍵を取り消す', 'delete', 'submit', false);
++            echo '</form>';
++        }
++        $all = get_option(self::OPT, []);
++        $rows = is_array($all) ? array_reverse((array)($all['hasegawa'] ?? []), true) : [];
++        echo '<h2>届いた分（新しい順・14日分）</h2>';
++        if (!$rows) { echo '<p>まだ届いていません。</p>'; }
++        else {
++            echo '<table class="widefat striped"><thead><tr><th>釣りの日</th><th>届いた日時</th><th>読み取り</th><th>本文（先頭）</th><th>元の投稿</th></tr></thead><tbody>';
++            foreach ($rows as $d => $e) {
++                $raw = self::raw_from_entry($e); $u = '';
++                if ($raw) foreach ($raw['reports'] as $r) $u .= esc_html($r['method'] . ' ' . $r['count_min'] . '〜' . $r['count_max'] . '本' . ($r['size_max_cm'] ? '・最大' . $r['size_max_cm'] . 'cm' : '')) . '<br>';
++                echo '<tr><td>' . esc_html($d) . '</td><td>' . esc_html($e['received_at'] ?? '') . '</td><td>' . ($u ?: '読み取れず') . '</td><td>' . esc_html(mb_substr((string)($e['raw_text'] ?? ''), 0, 80)) . '</td><td>' . (!empty($e['source_url']) ? '<a href="' . esc_url($e['source_url']) . '" target="_blank" rel="noopener">開く</a>' : '') . '</td></tr>';
++            }
++            echo '</tbody></table>';
++        }
++        echo '</div>';
+     }
+ 
+     /** 送るだけの権限グループを用意する（記事を書く・設定を変える権限は付けない）。 */
+@@ -39,7 +122,7 @@
+         if ($admin && !$admin->has_cap(self::CAP)) $admin->add_cap(self::CAP);
+     }
+ 
+-    public static function can(){ return current_user_can(self::CAP); }
++    public static function can(){ return self::key_ok() || current_user_can(self::CAP); }
+ 
+     public static function register_routes(){
+         register_rest_route('tbtcc/v1', '/inbox', [
+@@ -151,7 +234,7 @@
+             'posted_at'   => mb_substr(sanitize_text_field((string)($j['posted_at'] ?? '')), 0, 40),
+             'raw_text'    => $text,
+             'received_at' => current_time('mysql'),
+-            'user'        => wp_get_current_user()->user_login,
++            'user'        => self::key_ok() ? '（受け口の鍵）' : wp_get_current_user()->user_login,
+         ];
+ 
+         // 本文から読む（読めなければ、届いた数字を使う。どちらも無ければ保存だけして、更新のたびに読み直す）
+diff -ruN v0933/tbt-catch-collector-ai/tbt-catch-collector.php new/tbt-catch-collector-ai/tbt-catch-collector.php
+--- v0933/tbt-catch-collector-ai/tbt-catch-collector.php	2026-11-28 16:51:18.646531603 +0000
++++ new/tbt-catch-collector-ai/tbt-catch-collector.php	2026-11-28 16:51:18.702246753 +0000
+@@ -2,11 +2,11 @@
+ /**
+  * Plugin Name: TBT Catch Collector AI
+  * Description: 各船宿の釣果一覧をローカル解析するのを主系統に、AI Web検索を補完として、東京湾タチウオ釣果を8船宿から収集し、テーマ側 tbt_catch_upsert() に投入します。長谷川丸は独立モジュール（取得→本文抽出→AI構造化）で処理します。
+- * Version: 0.9.33
++ * Version: 0.9.34
+  * Author: cutlassfish.tokyo
+  */
+ if (!defined('ABSPATH')) exit;
+-define('TBTCC_VERSION','0.9.33');
++define('TBTCC_VERSION','0.9.34');
+ define('TBTCC_DIR',plugin_dir_path(__FILE__));
+ require_once TBTCC_DIR.'includes/class-tbtcc-boats.php';
+ require_once TBTCC_DIR.'includes/class-tbtcc-ai-web.php';
