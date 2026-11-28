@@ -1,0 +1,255 @@
+diff -ruN v0930/tbt-catch-collector-ai/README.md new/tbt-catch-collector-ai/README.md
+--- v0930/tbt-catch-collector-ai/README.md	2026-11-28 16:37:44.216877489 +0000
++++ new/tbt-catch-collector-ai/README.md	2026-11-28 16:37:44.238428917 +0000
+@@ -61,3 +61,10 @@
+ - 風の表示を「北北東の風 平均2.5m/s・最大4.9m/s（突風13.6m/s）」の形にした。これまでは最大だけ。
+ - `/wp-json/tbtcc/v1/series` の各日の `conditions` に `gust_max_ms`（突風）と `wet_hours`（降った時間の数）を追加。
+ - 次の取得・保存から反映。過去日の保存済みの値は、その日を取り直すと直る。
++
++## 0.9.31
++- 外部ツール（Meta の Muse など）から、長谷川丸の釣果を受け取る口を追加：`POST /wp-json/tbtcc/v1/inbox`（中身を見るのは `GET …/inbox?date=YYYY-MM-DD`）。
++  - 長谷川丸はブログにタチウオの行が出ない日がある（Instagram・Facebook には載る）。その日だけ、届いた数字とコメントを長谷川丸の行として使う。ブログで取れた日はブログを優先。ほかの船宿は変えない。
++  - 送れるのは、権限 `tbtcc_send_catch` を持つユーザー（管理者と、権限グループ「釣果の送信だけ（外部ツール用）」）。認証はアプリケーションパスワード。
++  - 受け取るもの：`date`（今日か前の日）、`reports[]`（`method`＝tenya/tenbin/lure/unknown、`count_min`、`count_max`、`size_min_cm`、`size_max_cm`）、`comment`、`source_url`（元の投稿）、`raw_text`（任意）。
++  - テーマ側の `/wp-json/tbt/v1/catch` は1日分を丸ごと差し替える口なので、外部ツールには使わせない。
+diff -ruN v0930/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php new/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php
+--- v0930/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php	1970-01-01 00:00:00.000000000 +0000
++++ new/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php	2026-11-28 16:37:44.219044557 +0000
+@@ -0,0 +1,183 @@
++<?php
++/**
++ * 外部ツール（Meta の Muse など）から届く、長谷川丸の釣果の受け取り口。0.9.31。
++ *
++ * 長谷川丸はブログにタチウオの行が出ない日がある（Instagram・Facebook には載る）。
++ * その日の分だけ、外部ツールが読んだ数字とコメントをここで受け取り、
++ * ブログから取れなかったときの代わりに使う。
++ *
++ *   POST /wp-json/tbtcc/v1/inbox   送る（長谷川丸の1日分だけ。ほかの船宿・ほかの日は変えない）
++ *   GET  /wp-json/tbtcc/v1/inbox?date=YYYY-MM-DD   届いている中身を見る
++ *
++ * 権限は tbtcc_send_catch。管理者と、権限グループ「釣果の送信だけ（外部ツール用）」だけが持つ。
++ * 認証は WordPress のアプリケーションパスワード。
++ *
++ * テーマ側の /wp-json/tbt/v1/catch は1日分を丸ごと差し替える口なので、外部ツールには使わせない。
++ */
++if (!defined('ABSPATH')) exit;
++
++class TBTCC_Inbox {
++    const CAP  = 'tbtcc_send_catch';
++    const ROLE = 'tbtcc_sender';
++    const OPT  = 'tbtcc_inbox';
++    /** いまは長谷川丸だけ受け取る。 */
++    const BOATS = ['hasegawa' => '長谷川丸'];
++    const METHODS = ['tenya', 'tenbin', 'lure', 'unknown'];
++
++    public static function init(){
++        add_action('init', [self::class, 'ensure_role']);
++        add_action('rest_api_init', [self::class, 'register_routes']);
++    }
++
++    /** 送るだけの権限グループを用意する（記事を書く・設定を変える権限は付けない）。 */
++    public static function ensure_role(){
++        if (!get_role(self::ROLE)) add_role(self::ROLE, '釣果の送信だけ（外部ツール用）', ['read' => true, self::CAP => true]);
++        $admin = get_role('administrator');
++        if ($admin && !$admin->has_cap(self::CAP)) $admin->add_cap(self::CAP);
++    }
++
++    public static function can(){ return current_user_can(self::CAP); }
++
++    public static function register_routes(){
++        register_rest_route('tbtcc/v1', '/inbox', [
++            ['methods' => 'POST', 'permission_callback' => [self::class, 'can'], 'callback' => [self::class, 'receive']],
++            ['methods' => 'GET',  'permission_callback' => [self::class, 'can'], 'callback' => [self::class, 'show']],
++        ]);
++    }
++
++    private static function err($msg, $code = 400){ return new WP_Error('tbtcc_inbox', $msg, ['status' => $code]); }
++
++    private static function int_or_null($v, $lo, $hi){
++        if ($v === null || $v === '' || !is_numeric($v)) return null;
++        $n = (int)round((float)$v);
++        return ($n < $lo || $n > $hi) ? false : $n;
++    }
++
++    private static function boat_key($v){
++        $v = trim((string)$v);
++        if ($v === '') return 'hasegawa';
++        foreach (self::BOATS as $key => $name) { if ($v === $key || $v === $name) return $key; }
++        return null;
++    }
++
++    /** 1件ぶん（釣法ごと）を確かめて整える。おかしければ文字列（理由）を返す。 */
++    private static function clean_report($r){
++        if (!is_array($r)) return '釣果の1件が配列ではありません';
++        $method = strtolower(trim((string)($r['method'] ?? 'unknown')));
++        $alias  = ['テンヤ' => 'tenya', '天秤' => 'tenbin', 'てんびん' => 'tenbin', 'ルアー' => 'lure', 'ジギング' => 'lure', 'jigging' => 'lure', '' => 'unknown', '全体' => 'unknown', 'all' => 'unknown', 'total' => 'unknown'];
++        if (isset($alias[$method])) $method = $alias[$method];
++        if (!in_array($method, self::METHODS, true)) return 'method は tenya / tenbin / lure / unknown のどれかにしてください';
++        $min = self::int_or_null($r['count_min'] ?? null, 0, 300);
++        $max = self::int_or_null($r['count_max'] ?? null, 0, 300);
++        $smin = self::int_or_null($r['size_min_cm'] ?? null, 30, 200);
++        $smax = self::int_or_null($r['size_max_cm'] ?? null, 30, 200);
++        if ($min === false || $max === false) return '本数は 0〜300 の数字にしてください';
++        if ($smin === false || $smax === false) return 'サイズは 30〜200（cm）の数字にしてください';
++        if ($min === null && $max === null) return '本数（count_min・count_max）がありません';
++        if ($min === null) $min = $max;
++        if ($max === null) $max = $min;
++        if ($min > $max) [$min, $max] = [$max, $min];
++        if ($smin !== null && $smax !== null && $smin > $smax) [$smin, $smax] = [$smax, $smin];
++        return ['method' => $method, 'count_min' => $min, 'count_max' => $max, 'size_min_cm' => $smin, 'size_max_cm' => $smax];
++    }
++
++    public static function receive(WP_REST_Request $req){
++        $j = $req->get_json_params();
++        if (!is_array($j) || !$j) $j = $req->get_body_params();
++        if (!is_array($j) || !$j) return self::err('JSON で送ってください（Content-Type: application/json）');
++
++        $key = self::boat_key($j['boat'] ?? '');
++        if ($key === null) return self::err('受け取れるのは長谷川丸（boat: "hasegawa"）だけです');
++
++        $date = trim((string)($j['date'] ?? ''));
++        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) return self::err('date は YYYY-MM-DD の形にしてください（釣りをした日）');
++        $today = TBTCC_Runner::today();
++        $yday  = wp_date('Y-m-d', strtotime($today . ' 12:00:00') - DAY_IN_SECONDS);
++        if ($date !== $today && $date !== $yday) return self::err('date は今日（' . $today . '）か前の日だけ受け取れます');
++
++        $list = $j['reports'] ?? null;
++        if (!is_array($list) || !$list) {
++            // 1件だけのときは、reports を使わずに平たく書いてもよい
++            $list = [[
++                'method' => $j['method'] ?? 'unknown', 'count_min' => $j['count_min'] ?? null, 'count_max' => $j['count_max'] ?? null,
++                'size_min_cm' => $j['size_min_cm'] ?? null, 'size_max_cm' => $j['size_max_cm'] ?? null,
++            ]];
++        }
++        if (count($list) > 6) return self::err('reports は6件までです');
++        $reports = [];
++        foreach ($list as $r) {
++            $c = self::clean_report($r);
++            if (is_string($c)) return self::err($c);
++            $reports[] = $c;
++        }
++
++        $url = esc_url_raw(trim((string)($j['source_url'] ?? '')));
++        if ($url !== '') {
++            $host = strtolower((string)wp_parse_url($url, PHP_URL_HOST));
++            $ok = false;
++            foreach (['instagram.com', 'facebook.com', 'fb.com', 'threads.net', 'threads.com', 'livedoor.jp'] as $h) { if ($host === $h || substr($host, -strlen('.' . $h)) === '.' . $h) $ok = true; }
++            if (!$ok || stripos($url, 'https://') !== 0) return self::err('source_url は、元の投稿（Instagram・Facebook など）の https の URL にしてください');
++        }
++
++        $entry = [
++            'date'        => $date,
++            'boat'        => $key,
++            'reports'     => $reports,
++            'comment'     => mb_substr(sanitize_textarea_field((string)($j['comment'] ?? '')), 0, 1000),
++            'source_url'  => $url,
++            'posted_at'   => mb_substr(sanitize_text_field((string)($j['posted_at'] ?? '')), 0, 40),
++            'raw_text'    => mb_substr(sanitize_textarea_field((string)($j['raw_text'] ?? '')), 0, 4000),
++            'received_at' => current_time('mysql'),
++            'user'        => wp_get_current_user()->user_login,
++        ];
++
++        $all = get_option(self::OPT, []);
++        if (!is_array($all)) $all = [];
++        if (!isset($all[$key]) || !is_array($all[$key])) $all[$key] = [];
++        $all[$key][$date] = $entry;
++        ksort($all[$key]);
++        while (count($all[$key]) > 14) array_shift($all[$key]);
++        update_option(self::OPT, $all, false);
++        TBTCC_Runner::log('inbox received', ['date' => $date, 'boat' => $key, 'reports' => count($reports), 'user' => $entry['user']]);
++
++        return rest_ensure_response([
++            'ok'     => true,
++            'stored' => $entry,
++            'note'   => '受け取りました。次の更新（16時・18時・20時）で、長谷川丸のブログにタチウオの記載が無いときに使います。ほかの船宿のデータは変わりません。',
++        ]);
++    }
++
++    public static function show(WP_REST_Request $req){
++        $date = trim((string)$req->get_param('date'));
++        if ($date === '') $date = TBTCC_Runner::today();
++        $key = self::boat_key($req->get_param('boat') ?? '');
++        if ($key === null) return self::err('受け取れるのは長谷川丸（boat: "hasegawa"）だけです');
++        return rest_ensure_response(['date' => $date, 'boat' => $key, 'stored' => self::entry($key, $date)]);
++    }
++
++    public static function entry($key, $date){
++        $all = get_option(self::OPT, []);
++        $e = is_array($all) ? ($all[$key][$date] ?? null) : null;
++        return is_array($e) ? $e : null;
++    }
++
++    /** 集計（TBTCC_Runner::aggregate_reports）へ渡せる形にする。届いていなければ null。 */
++    public static function raw_for($key, $date){
++        $e = self::entry($key, $date);
++        if (!$e || empty($e['reports'])) return null;
++        $reports = [];
++        foreach ($e['reports'] as $r) {
++            $reports[] = [
++                'source_url'      => (string)($e['source_url'] ?? ''),
++                'session'         => 'normal',
++                'method'          => $r['method'],
++                'count_min'       => $r['count_min'],
++                'count_max'       => $r['count_max'],
++                'size_max_cm'     => $r['size_max_cm'],
++                'comment_summary' => (string)($e['comment'] ?? ''),
++                'evidence'        => '外部ツールから届いたデータ（' . (string)($e['received_at'] ?? '') . '）',
++            ];
++        }
++        return ['name' => self::BOATS[$key] ?? '', 'status' => 'reported', 'status_note' => null, 'reports' => $reports, 'boat_summary' => (string)($e['comment'] ?? ''), 'source_url' => (string)($e['source_url'] ?? '')];
++    }
++}
+diff -ruN v0930/tbt-catch-collector-ai/includes/class-tbtcc-runner.php new/tbt-catch-collector-ai/includes/class-tbtcc-runner.php
+--- v0930/tbt-catch-collector-ai/includes/class-tbtcc-runner.php	2026-11-28 16:37:44.216687348 +0000
++++ new/tbt-catch-collector-ai/includes/class-tbtcc-runner.php	2026-11-28 16:37:44.237301255 +0000
+@@ -323,6 +323,17 @@
+                 self::log('Hasegawa cached result reused',['date'=>$date,'source'=>$cached['row']['source_url']??'']);
+                 return $cached;
+             }
++            // 0.9.31: ブログにタチウオの行が無い日は、外部ツール（Muse など）から届いた分があれば使う。
++            // ブログ（当日・キャッシュ）で取れたときは、ここまで来ない。
++            if(class_exists('TBTCC_Inbox') && ($raw_in=TBTCC_Inbox::raw_for('hasegawa',$date))){
++                $b=$boat; if(!empty($raw_in['source_url']))$b['catch']=$raw_in['source_url'];
++                $agg=self::aggregate_reports($raw_in,$b);
++                if(($agg['row']['status']??'')==='reported'&&!empty($agg['reports'])){
++                    $agg['row']['via']='inbox';
++                    self::log('Hasegawa inbox used',['date'=>$date,'source'=>$agg['row']['source_url']??'','count_max'=>$agg['row']['count_max']??null]);
++                    return $agg;
++                }
++            }
+             return ['row'=>self::status_row($boat,'waiting','釣果情報なし'),'reports'=>[]];
+         }
+         $html=TBTCC_Parser::fetch($boat['catch'],1200);
+diff -ruN v0930/tbt-catch-collector-ai/tbt-catch-collector.php new/tbt-catch-collector-ai/tbt-catch-collector.php
+--- v0930/tbt-catch-collector-ai/tbt-catch-collector.php	2026-11-28 16:37:44.216863687 +0000
++++ new/tbt-catch-collector-ai/tbt-catch-collector.php	2026-11-28 16:37:44.238169587 +0000
+@@ -2,11 +2,11 @@
+ /**
+  * Plugin Name: TBT Catch Collector AI
+  * Description: 各船宿の釣果一覧をローカル解析するのを主系統に、AI Web検索を補完として、東京湾タチウオ釣果を8船宿から収集し、テーマ側 tbt_catch_upsert() に投入します。長谷川丸は独立モジュール（取得→本文抽出→AI構造化）で処理します。
+- * Version: 0.9.30
++ * Version: 0.9.31
+  * Author: cutlassfish.tokyo
+  */
+ if (!defined('ABSPATH')) exit;
+-define('TBTCC_VERSION','0.9.30');
++define('TBTCC_VERSION','0.9.31');
+ define('TBTCC_DIR',plugin_dir_path(__FILE__));
+ require_once TBTCC_DIR.'includes/class-tbtcc-boats.php';
+ require_once TBTCC_DIR.'includes/class-tbtcc-ai-web.php';
+@@ -15,6 +15,7 @@
+ require_once TBTCC_DIR.'includes/class-tbtcc-conditions.php';
+ require_once TBTCC_DIR.'includes/class-tbtcc-stats.php';
+ require_once TBTCC_DIR.'includes/class-tbtcc-runner.php';
++require_once TBTCC_DIR.'includes/class-tbtcc-inbox.php';
+ require_once TBTCC_DIR.'admin/class-tbtcc-admin.php';
+ 
+ register_activation_hook(__FILE__,function(){
+@@ -33,6 +34,7 @@
+ // 前日分の天気は当日中は速報値。翌朝に条件だけ取り直して確定させる（釣果は変更しない）。
+ add_action('tbtcc_cron_refresh_conditions',fn()=>get_option('tbtcc_auto_enabled',false)?TBTCC_Runner::refresh_conditions():null);
+ add_action('rest_api_init',['TBTCC_Stats','register_routes']);
++TBTCC_Inbox::init();
+ add_action('plugins_loaded',function(){
+     // v0.5.1導入日を正式掲載開始日の初期値にする。過去日はバックアップ用途のみ。
+     if(!get_option('tbtcc_official_start_date')) update_option('tbtcc_official_start_date',wp_date('Y-m-d'),false);
