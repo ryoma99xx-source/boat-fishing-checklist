@@ -1,0 +1,181 @@
+diff -ruN v0931/tbt-catch-collector-ai/README.md new/tbt-catch-collector-ai/README.md
+--- v0931/tbt-catch-collector-ai/README.md	2026-11-28 16:40:38.571485242 +0000
++++ new/tbt-catch-collector-ai/README.md	2026-11-28 16:40:38.593132810 +0000
+@@ -68,3 +68,9 @@
+   - 送れるのは、権限 `tbtcc_send_catch` を持つユーザー（管理者と、権限グループ「釣果の送信だけ（外部ツール用）」）。認証はアプリケーションパスワード。
+   - 受け取るもの：`date`（今日か前の日）、`reports[]`（`method`＝tenya/tenbin/lure/unknown、`count_min`、`count_max`、`size_min_cm`、`size_max_cm`）、`comment`、`source_url`（元の投稿）、`raw_text`（任意）。
+   - テーマ側の `/wp-json/tbt/v1/catch` は1日分を丸ごと差し替える口なので、外部ツールには使わせない。
++
++## 0.9.32
++- `/wp-json/tbtcc/v1/inbox` は、投稿の本文（`raw_text`）をそのまま送るだけでよくなった。数字の読み取りと整形はこちらでやる（ブログと同じ：AI で構造化 → だめなら正規表現）。
++  - `date` は省略可（`posted_at` があればその日、無ければ今日）。`reports`（数字）が一緒に届いても、本文から読めた数字を優先する。
++  - 読めなかった本文も保存し、16時・18時・20時の更新のたびに読み直す。
++  - 返事の `understood` に、読み取れた釣法・本数・最大サイズを入れる（送った側が確かめられるように）。
+diff -ruN v0931/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php new/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php
+--- v0931/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php	2026-11-28 16:40:38.571453024 +0000
++++ new/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php	2026-11-28 16:41:12.798520464 +0000
+@@ -1,6 +1,9 @@
+ <?php
+ /**
+- * 外部ツール（Meta の Muse など）から届く、長谷川丸の釣果の受け取り口。0.9.31。
++ * 外部ツール（Meta の Muse など）から届く、長谷川丸の釣果の受け取り口。0.9.31、0.9.32 で本文だけでも受け取れるように。
++ *
++ * 0.9.32：外部ツールは投稿の本文（キャプション）をそのまま送るだけでよい。数字の読み取りと整形はこちらでやる。
++ * 読み方はブログと同じ（AI で構造化 → だめなら正規表現）。reports（数字）が一緒に届いても、本文から読めた数字を優先する。
+  *
+  * 長谷川丸はブログにタチウオの行が出ない日がある（Instagram・Facebook には載る）。
+  * その日の分だけ、外部ツールが読んだ数字とコメントをここで受け取り、
+@@ -89,14 +92,22 @@
+         $key = self::boat_key($j['boat'] ?? '');
+         if ($key === null) return self::err('受け取れるのは長谷川丸（boat: "hasegawa"）だけです');
+ 
++        $text = '';
++        foreach (['raw_text', 'text', 'caption', 'body', 'post_text'] as $k) { if (isset($j[$k]) && is_string($j[$k]) && trim($j[$k]) !== '') { $text = $j[$k]; break; } }
++        $text = mb_substr(sanitize_textarea_field($text), 0, 6000);
+         $date = trim((string)($j['date'] ?? ''));
++        if ($date === '' && !empty($j['posted_at']) && ($ts = strtotime((string)$j['posted_at']))) $date = wp_date('Y-m-d', $ts);
++        if ($date === '') $date = TBTCC_Runner::today();
+         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) return self::err('date は YYYY-MM-DD の形にしてください（釣りをした日）');
+         $today = TBTCC_Runner::today();
+         $yday  = wp_date('Y-m-d', strtotime($today . ' 12:00:00') - DAY_IN_SECONDS);
+         if ($date !== $today && $date !== $yday) return self::err('date は今日（' . $today . '）か前の日だけ受け取れます');
+ 
+         $list = $j['reports'] ?? null;
+-        if (!is_array($list) || !$list) {
++        $has_nums = (is_array($list) && $list) || isset($j['count_min']) || isset($j['count_max']);
++        if ($text === '' && !$has_nums) return self::err('投稿の本文（raw_text）を送ってください');
++        if (!$has_nums) { $list = []; }
++        elseif (!is_array($list) || !$list) {
+             // 1件だけのときは、reports を使わずに平たく書いてもよい
+             $list = [[
+                 'method' => $j['method'] ?? 'unknown', 'count_min' => $j['count_min'] ?? null, 'count_max' => $j['count_max'] ?? null,
+@@ -107,7 +118,7 @@
+         $reports = [];
+         foreach ($list as $r) {
+             $c = self::clean_report($r);
+-            if (is_string($c)) return self::err($c);
++            if (is_string($c)) { if ($text === '') return self::err($c); continue; }   // 本文があれば、数字の誤りは無視して本文から読む
+             $reports[] = $c;
+         }
+ 
+@@ -124,13 +135,17 @@
+             'boat'        => $key,
+             'reports'     => $reports,
+             'comment'     => mb_substr(sanitize_textarea_field((string)($j['comment'] ?? '')), 0, 1000),
++            'parsed'      => null,
+             'source_url'  => $url,
+             'posted_at'   => mb_substr(sanitize_text_field((string)($j['posted_at'] ?? '')), 0, 40),
+-            'raw_text'    => mb_substr(sanitize_textarea_field((string)($j['raw_text'] ?? '')), 0, 4000),
++            'raw_text'    => $text,
+             'received_at' => current_time('mysql'),
+             'user'        => wp_get_current_user()->user_login,
+         ];
+ 
++        // 本文から読む（読めなければ、届いた数字を使う。どちらも無ければ保存だけして、更新のたびに読み直す）
++        if ($text !== '') $entry['parsed'] = self::interpret($date, $url, $text);
++
+         $all = get_option(self::OPT, []);
+         if (!is_array($all)) $all = [];
+         if (!isset($all[$key]) || !is_array($all[$key])) $all[$key] = [];
+@@ -138,12 +153,15 @@
+         ksort($all[$key]);
+         while (count($all[$key]) > 14) array_shift($all[$key]);
+         update_option(self::OPT, $all, false);
+-        TBTCC_Runner::log('inbox received', ['date' => $date, 'boat' => $key, 'reports' => count($reports), 'user' => $entry['user']]);
++        $raw = self::raw_from_entry($entry);
++        TBTCC_Runner::log('inbox received', ['date' => $date, 'boat' => $key, 'chars' => mb_strlen($text), 'read' => $raw ? count($raw['reports']) : 0, 'via' => $entry['parsed']['source'] ?? 'numbers', 'user' => $entry['user']]);
+ 
+         return rest_ensure_response([
+-            'ok'     => true,
+-            'stored' => $entry,
+-            'note'   => '受け取りました。次の更新（16時・18時・20時）で、長谷川丸のブログにタチウオの記載が無いときに使います。ほかの船宿のデータは変わりません。',
++            'ok'       => true,
++            'date'     => $date,
++            'understood' => $raw ? array_map(fn($r) => ['method' => $r['method'], 'count_min' => $r['count_min'], 'count_max' => $r['count_max'], 'size_max_cm' => $r['size_max_cm']], $raw['reports']) : [],
++            'note'     => $raw ? '受け取りました。次の更新（16時・18時・20時）で、長谷川丸のブログにタチウオの記載が無いときに使います。ほかの船宿のデータは変わりません。'
++                               : '受け取りましたが、本文からタチウオの釣果（本数）を読み取れませんでした。本文は保存したので、更新のたびに読み直します。',
+         ]);
+     }
+ 
+@@ -161,10 +179,62 @@
+         return is_array($e) ? $e : null;
+     }
+ 
+-    /** 集計（TBTCC_Runner::aggregate_reports）へ渡せる形にする。届いていなければ null。 */
++    /** 本文を、ブログと同じ読み方で構造化する（AI → 正規表現）。読めなければ null。 */
++    private static function interpret($date, $url, $text){
++        $src = $url !== '' ? $url : 'https://www.instagram.com/hasegawamaru_nabe/';
++        // 長谷川丸は「３一１８匹」のように、数字の間の「〜」を漢数字の「一」で書くことがある。数字に挟まれた「一」だけを「-」にする
++        $text = preg_replace('/(?<=[0-9０-９])[一ー](?=[0-9０-９])/u', '-', (string)$text);
++        if (class_exists('TBTCC_Hasegawa')) {
++            $i = TBTCC_Hasegawa::interpret_traced($date, $src, $text);
++            if (!empty($i['ok']) && is_array($i['result']) && !empty($i['result']['reports'])) return ['source' => 'ai', 'result' => $i['result']];
++        }
++        // 正規表現はブログの記事の形を前提にしているので、本文を記事の形に包んで渡す（URL は読み取り用の仮のもの）
++        $html = '<div class="article-body">' . nl2br(esc_html($text)) . '</div>';
++        $rows = TBTCC_Parser::parse('hasegawa', ['name' => '長谷川丸', 'catch' => 'https://blog.livedoor.jp/hasegawamaru/archives/0.html', 'parser' => 'hasegawa'], $html, $date);
++        $reports = [];
++        foreach ((array)$rows as $r) {
++            if (!is_array($r) || ($r['status'] ?? '') !== 'reported') continue;
++            $reports[] = ['source_url' => $src, 'session' => $r['session'] ?? 'normal', 'method' => $r['method'] ?? 'unknown',
++                'count_min' => $r['count_min'] ?? null, 'count_max' => $r['count_max'] ?? null, 'size_max_cm' => $r['size_max_cm'] ?? null,
++                'comment_summary' => $r['comment_summary'] ?? '', 'evidence' => '外部ツールから届いた本文（正規表現）'];
++        }
++        if ($reports) return ['source' => 'regex', 'result' => ['name' => '長谷川丸', 'status' => 'reported', 'status_note' => null, 'reports' => $reports, 'boat_summary' => $reports[0]['comment_summary'] ?? '']];
++        return null;
++    }
++
++    /** 保存した1件を、集計へ渡せる形にする。本文から読めた分を優先、無ければ届いた数字。 */
++    private static function raw_from_entry($e){
++        if (!$e) return null;
++        $url = (string)($e['source_url'] ?? '');
++        $p = $e['parsed'] ?? null;
++        if (is_array($p) && !empty($p['result']['reports'])) {
++            $out = $p['result'];
++            foreach ($out['reports'] as &$r) { if (is_array($r)) { $r['source_url'] = $url; if (trim((string)($r['comment_summary'] ?? '')) === '' && !empty($e['comment'])) $r['comment_summary'] = (string)$e['comment']; } }
++            unset($r);
++            if (trim((string)($out['boat_summary'] ?? '')) === '' && !empty($e['comment'])) $out['boat_summary'] = (string)$e['comment'];
++            $out['source_url'] = $url;
++            return $out;
++        }
++        if (empty($e['reports'])) return null;
++        return self::raw_from_numbers($e);
++    }
++
++    /** 集計（TBTCC_Runner::aggregate_reports）へ渡せる形にする。届いていなければ null。本文が読めていなければ読み直す。 */
+     public static function raw_for($key, $date){
+         $e = self::entry($key, $date);
+-        if (!$e || empty($e['reports'])) return null;
++        if (!$e) return null;
++        if (empty($e['parsed']) && trim((string)($e['raw_text'] ?? '')) !== '') {
++            $p = self::interpret($date, (string)($e['source_url'] ?? ''), (string)$e['raw_text']);
++            if ($p) {
++                $e['parsed'] = $p;
++                $all = get_option(self::OPT, []);
++                if (is_array($all) && isset($all[$key][$date])) { $all[$key][$date] = $e; update_option(self::OPT, $all, false); }
++            }
++        }
++        return self::raw_from_entry($e);
++    }
++
++    private static function raw_from_numbers($e){
+         $reports = [];
+         foreach ($e['reports'] as $r) {
+             $reports[] = [
+diff -ruN v0931/tbt-catch-collector-ai/tbt-catch-collector.php new/tbt-catch-collector-ai/tbt-catch-collector.php
+--- v0931/tbt-catch-collector-ai/tbt-catch-collector.php	2026-11-28 16:40:38.571472632 +0000
++++ new/tbt-catch-collector-ai/tbt-catch-collector.php	2026-11-28 16:40:38.592796116 +0000
+@@ -2,11 +2,11 @@
+ /**
+  * Plugin Name: TBT Catch Collector AI
+  * Description: 各船宿の釣果一覧をローカル解析するのを主系統に、AI Web検索を補完として、東京湾タチウオ釣果を8船宿から収集し、テーマ側 tbt_catch_upsert() に投入します。長谷川丸は独立モジュール（取得→本文抽出→AI構造化）で処理します。
+- * Version: 0.9.31
++ * Version: 0.9.32
+  * Author: cutlassfish.tokyo
+  */
+ if (!defined('ABSPATH')) exit;
+-define('TBTCC_VERSION','0.9.31');
++define('TBTCC_VERSION','0.9.32');
+ define('TBTCC_DIR',plugin_dir_path(__FILE__));
+ require_once TBTCC_DIR.'includes/class-tbtcc-boats.php';
+ require_once TBTCC_DIR.'includes/class-tbtcc-ai-web.php';
