@@ -1,0 +1,50 @@
+diff -ruN v0932/tbt-catch-collector-ai/README.md new/tbt-catch-collector-ai/README.md
+--- v0932/tbt-catch-collector-ai/README.md	2026-11-28 16:42:06.841156916 +0000
++++ new/tbt-catch-collector-ai/README.md	2026-11-28 16:42:21.389339888 +0000
+@@ -74,3 +74,6 @@
+   - `date` は省略可（`posted_at` があればその日、無ければ今日）。`reports`（数字）が一緒に届いても、本文から読めた数字を優先する。
+   - 読めなかった本文も保存し、16時・18時・20時の更新のたびに読み直す。
+   - 返事の `understood` に、読み取れた釣法・本数・最大サイズを入れる（送った側が確かめられるように）。
++
++## 0.9.33
++- `/inbox`：`date`・`posted_at` が無いときに「今日」とみなすのをやめた。本文の頭の日付（「11/28(土)」など）を使い、それも無ければ断る。前の日の投稿を今日の釣果として入れないため。
+diff -ruN v0932/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php new/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php
+--- v0932/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php	2026-11-28 16:42:06.841127161 +0000
++++ new/tbt-catch-collector-ai/includes/class-tbtcc-inbox.php	2026-11-28 16:42:21.388315014 +0000
+@@ -97,7 +97,18 @@
+         $text = mb_substr(sanitize_textarea_field($text), 0, 6000);
+         $date = trim((string)($j['date'] ?? ''));
+         if ($date === '' && !empty($j['posted_at']) && ($ts = strtotime((string)$j['posted_at']))) $date = wp_date('Y-m-d', $ts);
+-        if ($date === '') $date = TBTCC_Runner::today();
++        // 日付も投稿日時も無いときは、本文の頭にある「11/28(土)」などの日付を使う。それも無ければ断る
++        // （前の日の投稿を今日の釣果として入れてしまわないように）
++        if ($date === '' && $text !== '') {
++            $head = strtr(mb_substr($text, 0, 80), ['０'=>'0','１'=>'1','２'=>'2','３'=>'3','４'=>'4','５'=>'5','６'=>'6','７'=>'7','８'=>'8','９'=>'9','／'=>'/']);
++            if (preg_match('/(\d{1,2})\s*[\/月]\s*(\d{1,2})/u', $head, $m) && checkdate((int)$m[1], (int)$m[2], 2024)) {
++                $today = TBTCC_Runner::today(); $y = (int)substr($today, 0, 4);
++                $cand = sprintf('%04d-%02d-%02d', $y, (int)$m[1], (int)$m[2]);
++                if ($cand > $today) $cand = sprintf('%04d-%02d-%02d', $y - 1, (int)$m[1], (int)$m[2]);   // 年またぎ
++                $date = $cand;
++            }
++        }
++        if ($date === '') return self::err('釣りをした日がわかりません。posted_at（投稿日時）か date（YYYY-MM-DD）を付けて送ってください');
+         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) return self::err('date は YYYY-MM-DD の形にしてください（釣りをした日）');
+         $today = TBTCC_Runner::today();
+         $yday  = wp_date('Y-m-d', strtotime($today . ' 12:00:00') - DAY_IN_SECONDS);
+diff -ruN v0932/tbt-catch-collector-ai/tbt-catch-collector.php new/tbt-catch-collector-ai/tbt-catch-collector.php
+--- v0932/tbt-catch-collector-ai/tbt-catch-collector.php	2026-11-28 16:42:06.841143938 +0000
++++ new/tbt-catch-collector-ai/tbt-catch-collector.php	2026-11-28 16:42:21.388779010 +0000
+@@ -2,11 +2,11 @@
+ /**
+  * Plugin Name: TBT Catch Collector AI
+  * Description: 各船宿の釣果一覧をローカル解析するのを主系統に、AI Web検索を補完として、東京湾タチウオ釣果を8船宿から収集し、テーマ側 tbt_catch_upsert() に投入します。長谷川丸は独立モジュール（取得→本文抽出→AI構造化）で処理します。
+- * Version: 0.9.32
++ * Version: 0.9.33
+  * Author: cutlassfish.tokyo
+  */
+ if (!defined('ABSPATH')) exit;
+-define('TBTCC_VERSION','0.9.32');
++define('TBTCC_VERSION','0.9.33');
+ define('TBTCC_DIR',plugin_dir_path(__FILE__));
+ require_once TBTCC_DIR.'includes/class-tbtcc-boats.php';
+ require_once TBTCC_DIR.'includes/class-tbtcc-ai-web.php';
