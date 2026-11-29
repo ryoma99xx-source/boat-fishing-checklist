@@ -1,0 +1,42 @@
+diff -ruN v1101/cutlassfish-buffer-publisher/cutlassfish-buffer-publisher.php new/cutlassfish-buffer-publisher/cutlassfish-buffer-publisher.php
+--- v1101/cutlassfish-buffer-publisher/cutlassfish-buffer-publisher.php	2026-11-28 18:19:31.109935828 +0000
++++ new/cutlassfish-buffer-publisher/cutlassfish-buffer-publisher.php	2026-11-29 00:09:17.752839466 +0000
+@@ -2,7 +2,7 @@
+ /**
+  * Plugin Name: Cutlassfish Buffer Publisher
+  * Description: Publishes WordPress content to X, Instagram and Threads through Buffer,  with editable previews, duplicate protection and a daily catch-report card.
+- * Version: 1.10.1
++ * Version: 1.11.0
+  * Author: cutlassfish.tokyo
+  * Requires at least: 6.0
+  * Requires PHP: 7.4
+diff -ruN v1101/cutlassfish-buffer-publisher/includes/class-cfbp-card.php new/cutlassfish-buffer-publisher/includes/class-cfbp-card.php
+--- v1101/cutlassfish-buffer-publisher/includes/class-cfbp-card.php	2026-11-28 18:19:31.471878180 +0000
++++ new/cutlassfish-buffer-publisher/includes/class-cfbp-card.php	2026-11-29 00:09:17.734099588 +0000
+@@ -49,7 +49,7 @@
+             'bg' => '#0A1726', 'card' => '#12243A', 'track' => '#172C43', 'rule' => '#22384F',
+             'text' => '#EEF2F6', 'sub' => '#9FB3C8', 'muted' => '#7F95AC', 'soft' => '#C9D5E1',
+             'bar' => '#4E6A87', 'accent' => $accent,
+-            'lb_dragon' => '#B86E0E', 'lb_tairyo' => '#0F85A8', 'white' => '#FFFFFF',
++            'lb_dragon' => '#B86E0E', 'lb_tairyo' => '#0F85A8', 'white' => '#FFFFFF', 'teal' => '#5ECFCF',
+         ] as $k => $hex) $this->col[$k] = $this->color($hex);
+         imagefilledrectangle($this->im, 0, 0, self::W * $S, self::H * $S, $this->col['bg']);
+ 
+@@ -90,13 +90,15 @@
+         // ── 竿頭・最大サイズ
+         $top = 276; $ch = 236; $gap = 24; $cw = (int)(($R - $P - $gap) / 2);
+         $hero = [
+-            ['竿頭', $r['top_count'], '本', $r['top_boat']],
++            ['最大本数', $r['top_count'], '本', $r['top_boat']],
+             ['最大サイズ', $r['max_size'], 'cm', $r['max_boat']],
+         ];
+         foreach ($hero as $i => $h) {
+             $x0 = $P + $i * ($cw + $gap);
++            // 1.11.0：オレンジの枠で囲み、見出しを青で（オーナー指示 2026-11-29）
++            $this->round_rect($x0 - 3, $top - 3, $x0 + $cw + 3, $top + $ch + 3, 23, 'accent');
+             $this->round_rect($x0, $top, $x0 + $cw, $top + $ch, 20, 'card');
+-            $this->text(24, 'jp', 'sub', $x0 + 32, $top + 52, $h[0]);
++            $this->tracked(26, 'jpx', 'teal', $x0 + 32, $top + 54, $h[0], 0.12);
+             if ($h[1] === null || $h[1] === '') {
+                 $this->text(44, 'jp', 'muted', $x0 + 32, $top + 150, '―');
+             } else {
