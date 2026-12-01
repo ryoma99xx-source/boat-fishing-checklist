@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-05",
+ "updated": "2026-12-01",
  "note": "カタログに後から足すテンヤ。月1回ここに追記する（指示書の「毎月の新商品追加」を参照）",
  "items": [
   {
@@ -1681,6 +1681,316 @@
    "c": "妖艶チャートグロー",
    "s": "限定色",
    "a": "2026-11-05"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS AH（Auto Hooking）",
+   "u": "https://www.daiwa.com/jp/product/4dqleoz",
+   "h": false,
+   "z": 60,
+   "c": "フルグローブルーゼブラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS AH（Auto Hooking）",
+   "u": "https://www.daiwa.com/jp/product/4dqleoz",
+   "h": false,
+   "z": 60,
+   "c": "紫ブルーゼブラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS AH（Auto Hooking）",
+   "u": "https://www.daiwa.com/jp/product/4dqleoz",
+   "h": false,
+   "z": 60,
+   "c": "黄ブルーゼブラ赤エラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS AH（Auto Hooking）",
+   "u": "https://www.daiwa.com/jp/product/4dqleoz",
+   "h": false,
+   "z": 60,
+   "c": "ミドキンホロゼブラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS AH（Auto Hooking）",
+   "u": "https://www.daiwa.com/jp/product/4dqleoz",
+   "h": false,
+   "z": 60,
+   "c": "ピンク黒ゼブラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm ノーマル",
+   "u": "https://www.daiwa.com/jp/product/4pugzwa",
+   "h": false,
+   "z": 60,
+   "c": "ピンク紫･黄ゼブラツートン",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm ノーマル",
+   "u": "https://www.daiwa.com/jp/product/4pugzwa",
+   "h": false,
+   "z": 60,
+   "c": "ムラキンゼブラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm ノーマル",
+   "u": "https://www.daiwa.com/jp/product/4pugzwa",
+   "h": false,
+   "z": 60,
+   "c": "黄ゼブラ赤エラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm ノーマル",
+   "u": "https://www.daiwa.com/jp/product/4pugzwa",
+   "h": false,
+   "z": 60,
+   "c": "威嚇マンゴーチャート",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm ノーマル",
+   "u": "https://www.daiwa.com/jp/product/4pugzwa",
+   "h": false,
+   "z": 60,
+   "c": "ホロイエロークイーン",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm ノーマル",
+   "u": "https://www.daiwa.com/jp/product/4pugzwa",
+   "h": false,
+   "z": 60,
+   "c": "ホロシルバーハニーピンク",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS ST",
+   "u": "https://www.daiwa.com/jp/product/5j8pgrh",
+   "h": false,
+   "z": 60,
+   "c": "フルグローブルーゼブラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS ST",
+   "u": "https://www.daiwa.com/jp/product/5j8pgrh",
+   "h": false,
+   "z": 60,
+   "c": "フルグリーングロー",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS ST",
+   "u": "https://www.daiwa.com/jp/product/5j8pgrh",
+   "h": false,
+   "z": 60,
+   "c": "紫グリーングローゼブラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS ST",
+   "u": "https://www.daiwa.com/jp/product/5j8pgrh",
+   "h": false,
+   "z": 60,
+   "c": "黄グリーングローゼブラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS ST",
+   "u": "https://www.daiwa.com/jp/product/5j8pgrh",
+   "h": false,
+   "z": 60,
+   "c": "ホロ紫イエローグローゼブラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS ST",
+   "u": "https://www.daiwa.com/jp/product/5j8pgrh",
+   "h": false,
+   "z": 60,
+   "c": "ホロマイワシブルーグローゼブラ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS ST",
+   "u": "https://www.daiwa.com/jp/product/5j8pgrh",
+   "h": false,
+   "z": 60,
+   "c": "威嚇チャートグローポイント",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS ST",
+   "u": "https://www.daiwa.com/jp/product/5j8pgrh",
+   "h": false,
+   "z": 60,
+   "c": "ケイムラブラックサンライズ",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチウオ専用テンヤ 爆 1本針",
+   "u": "https://www.mr-dragon.jp/products/goods/bait/6262/",
+   "h": false,
+   "z": 60,
+   "c": "夜光",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチウオ専用テンヤ 爆 2本針",
+   "u": "https://www.mr-dragon.jp/products/goods/bait/6262/",
+   "h": false,
+   "z": 60,
+   "c": "夜光",
+   "s": "",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm MR",
+   "u": "",
+   "h": false,
+   "z": 40,
+   "c": "イエローゴールドゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm MR",
+   "u": "",
+   "h": false,
+   "z": 40,
+   "c": "パッションゴールドゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm MR",
+   "u": "",
+   "h": false,
+   "z": 40,
+   "c": "ビビットグリーンホロゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm MR",
+   "u": "",
+   "h": false,
+   "z": 40,
+   "c": "ワインレッドゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm MR",
+   "u": "",
+   "h": false,
+   "z": 40,
+   "c": "超マイワシゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm MR",
+   "u": "",
+   "h": false,
+   "z": 50,
+   "c": "イエローゴールドゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm MR",
+   "u": "",
+   "h": false,
+   "z": 50,
+   "c": "パッションゴールドゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm MR",
+   "u": "",
+   "h": false,
+   "z": 50,
+   "c": "ビビットグリーンホロゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm MR",
+   "u": "",
+   "h": false,
+   "z": 50,
+   "c": "ワインレッドゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤSS Rhythm MR",
+   "u": "",
+   "h": false,
+   "z": 50,
+   "c": "超マイワシゼブラ",
+   "s": "",
+   "a": ""
   }
  ]
 }
