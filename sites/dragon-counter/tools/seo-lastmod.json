@@ -1,7 +1,7 @@
 {
  "egi-catalog/index.html": {
-  "date": "2026-11-26",
-  "sha": "9687a537b6da1b592cca792c7a00d23f517f240e65b953f45da899c0336922da"
+  "date": "2026-12-02",
+  "sha": "031a3b3e381d32421e67a5a60bb8e38df2b353d03be2646efac68e8717a2f156"
  },
  "index.html": {
   "date": "2026-11-28",
@@ -24,7 +24,7 @@
   "sha": "de34b33f021e7555e4657f0aa3e9466e72cf0ee5dd133a6cb07844da5bd15b8a"
  },
  "tipran/index.html": {
-  "date": "2026-11-28",
-  "sha": "35da87f17ac9845a02561619e8d8a020a3901f30f6e1b916e5f64e1ec4fc7026"
+  "date": "2026-12-02",
+  "sha": "0397ecb94d995b1f56dea31e910923168e18a48940171138ee7e0b95f8dcc70b"
  }
 }

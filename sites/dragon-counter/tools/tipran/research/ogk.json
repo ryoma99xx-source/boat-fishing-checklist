@@ -23,10 +23,42 @@
    ],
    "note": "ティップランエギング専用モデル. Official page gives only weight 'サイズ(g)' 35/45 and no 号 size (left null - not stated). All 5 colours in both weights. Item codes EGITR35A/O/PI/PP/PU and EGITR45A/O/PI/PP/PU; price OPEN.",
    "discontinued": false
+  },
+  {
+   "series": "烏賊墨TR2",
+   "url": "https://www.osakagyogu.co.jp/lineup/item/12153",
+   "sizes": [
+    {
+     "size": "3.0",
+     "weights": [
+      25
+     ],
+     "sink": "市販のティップランシンカーが装着可能"
+    },
+    {
+     "size": "3.5",
+     "weights": [
+      35,
+      45
+     ],
+     "sink": "市販のティップランシンカーが装着可能"
+    }
+   ],
+   "colors": [
+    "アジ",
+    "アジレッド",
+    "オレンジ",
+    "ピンク",
+    "パープルピンク",
+    "パープル"
+   ],
+   "note": "2026-12-02 追加。ティップランエギング専用設計。3.0号25g、3.5号35g/45g。全6色が全サイズ。商品コード EGITR225/235/245 + A/AR/O/PI/PP/PU、JAN 4941826284471〜4941826284648、価格 OPEN。公式ページに発売日の記載なし（画像は2026/11掲載）。",
+   "discontinued": false
   }
  ],
  "sources": [
   "https://www.osakagyogu.co.jp/lineup/category/lure/lure-egi",
-  "https://www.osakagyogu.co.jp/lineup/item/8674"
+  "https://www.osakagyogu.co.jp/lineup/item/8674",
+  "https://www.osakagyogu.co.jp/lineup/item/12153"
  ]
 }
