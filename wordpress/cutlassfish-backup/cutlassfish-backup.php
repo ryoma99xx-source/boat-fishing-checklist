@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: サイトのバックアップ（cutlassfish）
- * Description: 毎日（日本時間3時ごろ）と手動で、データベース丸ごと（SQL・gzip・20MBごとに分割）、カウンター3つの釣果（.data/trips）、写真の一覧を、サーバー内の外から読めない場所に日付ごとにまとめます。7日分だけ残します。管理者だけが REST（cfbackup/v1）と「ツール → サイトのバックアップ」から受け取れます。外部へは送りません。
- * Version: 1.0.0
+ * Description: 毎日（日本時間3時ごろ）と手動で、データベース丸ごと（SQL・gzip・6MB以下ごとに分割）、カウンター3つの釣果（.data/trips）、写真の一覧を、サーバー内の外から読めない場所に日付ごとにまとめます。7日分だけ残します。管理者だけが REST（cfbackup/v1）と「ツール → サイトのバックアップ」から受け取れます。外部へは送りません。
+ * Version: 1.1.0
  * Author: 3rd-Penguin Fishing Lab.
  */
 if (!defined('ABSPATH')) exit;
@@ -16,7 +16,7 @@ final class CF_Backup {
     const HOOK = 'cfbk_daily';
     const TICK = 'cfbk_tick';
     const KEEP = 7;
-    const PART = 20971520;               // 20MB
+    const PART = 6000000;                // 1ファイル 6MB 以下（受け取り側のドライブ連携の上限に合わせる）
     const ROWS = 500;
     const SET_RE = '/\A\d{8}-\d{6}\z/';
     const NAME_RE = '/\A[a-z0-9][a-z0-9._-]{0,80}\z/';
@@ -197,6 +197,15 @@ final class CF_Backup {
         }
     }
 
+    /** 次の文（圧縮後 $add バイト）を書くと 6MB を超えるなら、文の切れ目で次のファイルに移る */
+    private static function room($gz, &$path, &$job, $dir, $add) {
+        gzclose($gz); clearstatcache(true, $path);
+        $cur = is_file($path) ? filesize($path) : 0;
+        if ($cur > 0 && $cur + $add + 64 > self::PART) { $job['part']++; $path = self::gzpath($dir, $job['part']); }
+        $gz = gzopen($path, 'ab6');
+        if (!$gz) throw new Exception('SQL のファイルを開けません');
+        return $gz;
+    }
     private static function gzpath($dir, $part) { return sprintf('%s/db-part%d.sql.gz', $dir, $part); }
 
     private static function db_step($job, $dir, $until) {
@@ -220,7 +229,9 @@ final class CF_Backup {
             if ($job['off'] === 0) {
                 $c = $wpdb->get_row("SHOW CREATE TABLE $qt", ARRAY_N);
                 if (!$c) throw new Exception('テーブルの構造を読めません');
-                gzwrite($gz, "\nDROP TABLE IF EXISTS $qt;\n" . $c[1] . ";\n");
+                $stmt = "\nDROP TABLE IF EXISTS $qt;\n" . $c[1] . ";\n";
+                $gz = self::room($gz, $path, $job, $dir, strlen(gzencode($stmt, 6)));
+                gzwrite($gz, $stmt);
             }
             $pk = (array)($job['tables'][$job['ti']]['pk'] ?? []);
             $order = $pk ? ' ORDER BY ' . implode(',', array_map(function ($k) { return '`' . str_replace('`', '``', $k) . '`'; }, $pk)) : '';
@@ -230,14 +241,14 @@ final class CF_Backup {
                 $cols = '(' . implode(',', array_map(function ($k) { return '`' . str_replace('`', '``', $k) . '`'; }, array_keys($rows[0]))) . ')';
                 $vals = [];
                 foreach ($rows as $r) $vals[] = '(' . implode(',', array_map($esc, array_values($r))) . ')';
-                foreach (array_chunk($vals, 50) as $ch) gzwrite($gz, "INSERT INTO $qt $cols VALUES\n" . implode(",\n", $ch) . ";\n");
+                foreach (array_chunk($vals, 50) as $ch) {
+                    $stmt = "INSERT INTO $qt $cols VALUES\n" . implode(",\n", $ch) . ";\n";
+                    $gz = self::room($gz, $path, $job, $dir, strlen(gzencode($stmt, 6)));
+                    gzwrite($gz, $stmt);
+                }
             }
             if (count($rows) < self::ROWS) { $job['ti']++; $job['off'] = 0; } else { $job['off'] += self::ROWS; }
-            // 文の切れ目でだけ次のファイルに分ける
-            gzclose($gz); clearstatcache(true, $path);
-            if (filesize($path) >= self::PART) { $job['part']++; $path = self::gzpath($dir, $job['part']); }
-            $gz = gzopen($path, 'ab6');
-            if (!$gz) throw new Exception('SQL のファイルを開けません');
+
         }
         gzclose($gz);
         return $job;
@@ -282,6 +293,19 @@ final class CF_Backup {
         usort($tables, function ($a, $b) { return $b['bytes'] <=> $a['bytes']; });
         $tables = array_map(function ($t) { unset($t['pk']); return $t; }, $tables);
         file_put_contents("$dir/tables.json", wp_json_encode($tables, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        // DB 以外で 6MB を超えるファイルは、そのまま 6MB ごとに切る（name.part001…。つなげると元に戻る）
+        $split = [];
+        foreach ((array)glob("$dir/*") as $f) {
+            $b = basename($f);
+            if (!is_file($f) || strpos($b, 'db-part') === 0 || filesize($f) <= self::PART) continue;
+            $in = fopen($f, 'rb'); $i = 0;
+            while (!feof($in)) {
+                $chunk = fread($in, self::PART);
+                if ($chunk === '' || $chunk === false) break;
+                $i++; file_put_contents(sprintf('%s/%s.part%03d', $dir, $b, $i), $chunk);
+            }
+            fclose($in); @unlink($f); $split[$b] = $i;
+        }
         $files = []; $total = 0;
         foreach ((array)glob("$dir/*") as $f) {
             $b = basename($f);
@@ -290,7 +314,7 @@ final class CF_Backup {
             $total += $files[$b]['size'];
         }
         ksort($files);
-        $done = ['set' => $job['set'], 'started' => $job['started'], 'finished' => current_time('mysql'), 'db_parts' => $job['part'], 'bytes' => $total, 'files' => $files];
+        $done = ['set' => $job['set'], 'started' => $job['started'], 'finished' => current_time('mysql'), 'db_parts' => $job['part'], 'bytes' => $total, 'split' => (object)$split, 'files' => $files];
         file_put_contents("$dir/done.json", wp_json_encode($done, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         $job['finished'] = $done['finished'];
         update_option(self::OPT_LAST, ['ok' => true, 'set' => $job['set'], 'by' => $job['by'], 'started' => $job['started'], 'finished' => $done['finished'], 'bytes' => $total, 'db_parts' => $job['part']], false);
@@ -336,7 +360,7 @@ final class CF_Backup {
             $done = is_file("$d/done.json") ? json_decode((string)file_get_contents("$d/done.json"), true) : null;
             $row = ['set' => $s, 'complete' => is_array($done)];
             if (is_array($done)) {
-                $row += ['finished' => $done['finished'], 'bytes' => $done['bytes'], 'db_parts' => $done['db_parts']];
+                $row += ['finished' => $done['finished'], 'bytes' => $done['bytes'], 'db_parts' => $done['db_parts'], 'split' => $done['split'] ?? new stdClass()];
                 $row['files'] = [];
                 foreach ($done['files'] as $n => $f) $row['files'][] = ['name' => $n, 'size' => $f['size'], 'sha256' => $f['sha256']];
             }
@@ -381,9 +405,14 @@ final class CF_Backup {
             self::send_file($p, $name);
         }]);
         register_rest_route(self::NS, '/manifest', ['methods' => 'GET', 'permission_callback' => $perm, 'callback' => function ($req) {
-            $p = self::file_path($req->get_param('set'), 'manifest.json');
-            if (!$p) return new WP_Error('cfbk_not_found', '一覧にないセットです', ['status' => 404]);
-            self::send_file($p, 'manifest.json', 'application/json');
+            $set = $req->get_param('set');
+            $p = self::file_path($set, 'manifest.json');
+            if ($p) self::send_file($p, 'manifest.json', 'application/json');
+            if (!self::file_path($set, 'manifest.json.part001')) return new WP_Error('cfbk_not_found', '一覧にないセットです', ['status' => 404]);
+            while (ob_get_level()) ob_end_clean();
+            nocache_headers(); header('Content-Type: application/json');
+            for ($i = 1; ($q = self::file_path($set, sprintf('manifest.json.part%03d', $i))); $i++) readfile($q);
+            exit;
         }]);
         register_rest_route(self::NS, '/upload', ['methods' => 'GET', 'permission_callback' => $perm, 'callback' => function ($req) {
             $rel = (string)$req->get_param('path');
