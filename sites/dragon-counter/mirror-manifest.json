@@ -60,8 +60,8 @@
    "path": "/",
    "file": "index.html",
    "content_type": "text/html; charset=utf-8",
-   "bytes": 619782,
-   "sha256": "32876a9d466b42c1d181dff082404a91f28a88ac5d9e8ea7595dc820d100e595",
+   "bytes": 622504,
+   "sha256": "daa3fa9d72cc2fbac2a86f776684e081e0995850284ea48486dcb786f2901bd5",
    "found_by": "release zip",
    "modifications": [
     "「はじめに表示した5ステップの説明」→「6ステップ」（実際の案内は6ステップ。オーナー指示 2026-11-04）"
