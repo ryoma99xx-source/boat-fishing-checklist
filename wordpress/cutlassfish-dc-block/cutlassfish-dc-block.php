@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Cutlassfish Dragon Counter Block
- * Description: タチウオの記事の早い段階に、ドラゴンカウンターの紹介ブロックを自動で差し込む（記事の本文は書き換えない）。オーナー決定 2026-12-22。
+ * Description: タチウオの記事の早い段階に、ドラゴンカウンターの紹介ブロックを自動で差し込み、記事の最後に「開く」ボタンが無ければ付ける（記事の本文は書き換えない）。オーナー決定 2026-12-22。
  * Version: 1.0.0
  */
 if (!defined('ABSPATH')) { exit; }
@@ -25,7 +25,15 @@ final class CF_DC_Block {
     public static function filter($html) {
         if (is_admin() || is_feed() || !is_singular('tachiuo_post') || !in_the_loop() || !is_main_query()) { return $html; }
         if (strpos($html, 'cf-dcb') !== false || !self::wants(get_post())) { return $html; }
-        return self::insert($html, self::block());
+        return self::button(self::insert($html, self::block()));
+    }
+
+    /** 記事の最後の赤いボタン。本文にもう書いてある記事には付けない。「書いた人」の欄（別プラグイン）が先に付いていたら、その前に入れる。 */
+    public static function button($html) {
+        if (strpos($html, 'ドラゴンカウンターを開く') !== false) { return $html; }
+        $b = "\n" . '<p style="text-align:center;margin:28px 0 36px"><a href="' . esc_url(self::TOOL) . '" target="_blank" rel="noopener" style="display:inline-block;background:#e53935;color:#ffffff !important;font-size:18px;font-weight:700;padding:14px 26px;border-radius:10px;text-decoration:none">ドラゴンカウンターを開く →</a></p>' . "\n";
+        $p = strpos($html, '<aside class="cfsb-byline"');
+        return $p === false ? $html . $b : substr_replace($html, $b, $p, 0);
     }
 
     /** 釣行データの一覧のすぐ後ろ。無ければ2つ目の見出しの前。どちらも無ければ何もしない。 */
