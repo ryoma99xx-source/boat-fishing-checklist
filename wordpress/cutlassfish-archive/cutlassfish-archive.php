@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Cutlassfish Archive（記事一覧・釣行記の年表・検索）
  * Description: 過去記事を見つけやすくします。全記事一覧（/articles/：魚・テーマ・年月で絞り込み、文字で検索）、釣行記の年表（/fishing-log/）、メニューの検索欄、記事の下の「前後の記事」と「同じ魚の記事」。釣果速報は一覧に入れません。
- * Version: 1.0.15
+ * Version: 1.0.16
  * Author: 3rd-Penguin Fishing Lab.
  * License: GPLv2 or later
  */
@@ -12,13 +12,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class CF_Archive {
-	const V     = '1.0.15';
+	const V     = '1.0.16';
 	const TYPES = array( 'tachiuo_post' );   // 釣り記事だけ。釣果速報（tbt_catch）・動画・初期の投稿（Hello world!）は入れない
 	const CACHE = 'cf_archive_items_v1';
-	// 目立たせるカタログ（メニューと記事の下）。slug は記事のURL。sp：この魚種の記事に出す／kw：タイトル・抜粋にこの言葉がある記事に出す（両方あれば両方を満たすとき）
+	// 目立たせるカタログ（メニューと記事の下）。slug は記事のURL。sp：この魚種の記事に出す／kw：タイトル・抜粋にこの言葉がある記事に出す（両方あれば両方を満たすとき）。menu_only：メニューだけに出し、記事の下には出さない
 	const CATALOGS = array(
 		array( 'slug' => 'tachiuo-tenya-catalog', 'en' => 'TENYA CATALOG', 'ja' => 'テンヤカタログ', 'sp' => 'tachiuo', 'kw' => '', 'lead' => 'テンヤ選びに迷ったら', 'title' => '船タチウオテンヤ カタログ｜全色を写真で一覧（毎月更新）' ),
 		array( 'slug' => 'tipran-egi-catalog', 'en' => 'EGI CATALOG', 'ja' => 'エギ・シンカーカタログ', 'sp' => '', 'kw' => '/ティップラン|エギ|アオリ/u', 'lead' => 'エギ選びに迷ったら', 'title' => 'ティップラン用エギ・シンカー カタログ｜全色を写真で一覧' ),
+		array( 'slug' => 'tairaba-head-catalog', 'en' => 'TAIRABA HEAD CATALOG', 'ja' => 'タイラバのヘッドカタログ', 'sp' => '', 'kw' => '', 'menu_only' => true ),
+		array( 'slug' => 'tairaba-tie-catalog', 'en' => 'TAIRABA TIE CATALOG', 'ja' => 'タイラバのネクタイカタログ', 'sp' => '', 'kw' => '', 'menu_only' => true ),
 	);
 
 	public static function init() {
@@ -312,6 +314,9 @@ el.hidden=false;el.querySelector('button').addEventListener('click',function(){e
 	private static function catalog_banner( $me, $items ) {
 		$hay = $me['title'] . ' ' . $me['ex'];
 		foreach ( self::CATALOGS as $c ) {
+			if ( ! empty( $c['menu_only'] ) ) {
+				continue;
+			}
 			if ( ( $c['sp'] && ! isset( $me['sp'][ $c['sp'] ] ) ) || ( $c['kw'] && ! preg_match( $c['kw'], $hay ) ) ) {
 				continue;
 			}
