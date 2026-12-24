@@ -80,7 +80,7 @@ R("const GEDO_DEF=['トラフグ','サバフグ','サワラ','アジ'];", "const
 R("const isTairyo=date=>dayCatch(date)>=TAIRYO;", "const isTairyo=date=>false;")
 R("if(!s.samplesV2){delete s.trips.sample;const a=makeSampleTachi();s.trips[a.id]=a;if(!SOLO){const b=makeSampleFugu();s.trips[b.id]=b}s.samplesV2=true;if(!s.ui.figTrip||!s.trips[s.ui.figTrip])s.ui.figTrip=a.id}",
   "if(!s.samplesV2){delete s.trips.sample;s.samplesV2=true}")
-R("if(!M.boats1){c.boats=c.boats||[];for(const name of ['教至丸','こうゆう丸','長谷川丸','一ノ瀬丸'])", "if(!M.boats1){c.boats=c.boats||[];for(const name of [])")
+R("if(!M.boats1){c.boats=c.boats||[];for(const name of ['教至丸','こうゆう丸','長谷川丸','一之瀬丸'])", "if(!M.boats1){c.boats=c.boats||[];for(const name of [])")
 RX(r"const DEFAULT_SPOTS=\[[^\]]*\];", "const DEFAULT_SPOTS=[];")
 
 # 大物の印（ドラゴン）は使わない：タチウオ専用の表示はすべて sp==='tachiuo' で出ているので、魚種がマダイなら出ない
