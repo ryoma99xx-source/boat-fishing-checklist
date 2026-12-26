@@ -56,7 +56,7 @@
       const mo=new MutationObserver(()=>{if(!d.isConnected)mo.disconnect();else if(ad()){mo.disconnect();d.remove()}});mo.observe(document.body,{childList:true})},4000);
   };
   const a2hs=()=>{
-    const d=add(`<button class="iab-x" aria-label="閉じる">×</button><p><b>ホーム画面に追加すると、${NAME}をアイコンからすぐ開けます。</b></p><div class="iab-b"><button class="iab-add on">${ios?'やり方を見る':'ホーム画面に追加'}</button></div>
+    const d=add(`<button class="iab-x" aria-label="閉じる">×</button><p><b>${KIND==='site'?`このページ「${NAME}」をブックマークする`:`ホーム画面に追加すると、${NAME}をアイコンからすぐ開けます。`}</b></p><div class="iab-b"><button class="iab-add on">${ios?'やり方を見る':'ホーム画面に追加'}</button></div>
       <div class="iab-how"><ol>${ios?'<li><kbd>共有</kbd>（□に↑）を押す<br><small>Safari は画面の下（iPad は右上）、Chrome はアドレス欄の右</small></li><li>「ホーム画面に追加」を押す（見えないときは下へずらす）</li><li>右上の「追加」を押す</li>':'<li>ブラウザのメニュー（<kbd>︙</kbd> や <kbd>≡</kbd>）を押す</li><li>「ホーム画面に追加」（または「アプリをインストール」「ページを追加」）を押す</li>'}</ol></div>`);
     d.querySelector('.iab-x').onclick=()=>close(d,'a2hs-x',ls);
     d.querySelector('.iab-add').onclick=async()=>{if(prompt){prompt.prompt();try{await prompt.userChoice}catch(e){}close(d,'a2hs-x',ls)}else d.classList.toggle('how')};
