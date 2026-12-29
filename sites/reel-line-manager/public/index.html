@@ -584,8 +584,10 @@ ${spareCount >= 1 ? `<button class="useBtn" onclick="addUsage('${d.id}', 'spare1
 ${spareCount >= 2 ? `
 <div class="row"><button class="useBtn" onclick="addUsage('${d.id}', 'spare2', ${Number(d.spare2UsageCount || 0)})">替②＋1回</button></div>
 ` : ""}
-<div class="row"><button class="editBtn" onclick="saveSelectedReel()">編集内容を保存</button><button class="deleteBtn" onclick="deleteReel('${d.id}')">削除</button></div></div>
+<div class="row"><button class="editBtn" onclick="saveSelectedReel()">編集内容を保存</button><button class="deleteBtn" onclick="deleteReel('${d.id}')">削除</button></div>
+${lineMoveSection(d)}</div>
 `;
+updateLineMoveSource();
 }
 function typeOption(value, label, current) {
 return `<option value="${value}" ${value === current ? "selected" : ""}>${label}</option>`;
@@ -1050,6 +1052,192 @@ await load();
 setStatus("糸情報の上書きエラー：" + e.message);
 console.error(e);
 }
+}
+/* 糸をほかのリール／スプールに移す（2026-12-29） */
+const SPOOL_SHORT = { main: "メイン", spare1: "替①", spare2: "替②" };
+function spoolKeysOf(reel) {
+const count = getSpareCountFromData(reel);
+return ["main", "spare1", "spare2"].slice(0, 1 + Math.min(2, Math.max(0, count)));
+}
+function spoolFieldName(spoolKey, field) {
+return spoolKey === "main" ? field : spoolKey + field.charAt(0).toUpperCase() + field.slice(1);
+}
+function spoolHasLine(reel, spoolKey) {
+const line = getSpoolLineData(reel, spoolKey);
+return Boolean(line.maker || line.productName || line.size || line.length || line.spooledAt);
+}
+function getSpoolUsage(reel, spoolKey) {
+if (spoolKey === "spare1") {
+return { usedAt: reel.spare1UsedAt || reel.spareUsedAt || "", count: Number(reel.spare1UsageCount ?? reel.spareUsageCount ?? 0) };
+}
+return { usedAt: reel[spoolFieldName(spoolKey, "usedAt")] || "", count: Number(reel[spoolFieldName(spoolKey, "usageCount")] || 0) };
+}
+function spoolLineShort(reel, spoolKey) {
+if (!spoolHasLine(reel, spoolKey)) return "空き";
+const line = getSpoolLineData(reel, spoolKey);
+return [line.productName || line.type, line.size ? `${line.size}号` : "", line.length ? `${line.length}m` : ""].filter(Boolean).join(" ");
+}
+/* spoolKey の糸の欄をまとめて書き換える中身を作る。line が null なら空にする */
+function spoolLineUpdate(spoolKey, line) {
+const values = {
+lineMaker: line?.maker || "",
+lineType: line?.type || "",
+lineProductName: line?.productName || "",
+lineSize: line?.size || "",
+lineLength: line?.length || "",
+spooledAt: line?.spooledAt || "",
+usedAt: line?.usedAt || "",
+usageCount: Number(line?.count || 0)
+};
+const update = {};
+Object.keys(values).forEach(field => { update[spoolFieldName(spoolKey, field)] = values[field]; });
+if (spoolKey === "spare1") {
+// 古い形式の替えスプールの欄が残っていると、空にした糸がまた出てくるので一緒に消す
+Object.assign(update, { spareLineMaker: "", spareLineType: "", spareLineProductName: "", spareLineSize: "", spareLineLength: "", spareSpooledAt: "", spareUsedAt: "", spareUsageCount: 0 });
+}
+return update;
+}
+function localToday() {
+const now = new Date();
+return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+function lineMoveSection(reel) {
+const sources = spoolKeysOf(reel).filter(key => spoolHasLine(reel, key));
+if (!sources.length) return "";
+const targets = reels.filter(entry => entry.id !== reel.id || spoolKeysOf(reel).length > 1);
+if (!targets.length) return "";
+const firstTarget = targets.find(entry => entry.id !== reel.id) || targets[0];
+return `<div id="lineMoveSection" class="sub-section"><h4>この糸をほかのリールに移す</h4><p class="small">糸の情報と使用回数を移す先に引き継ぎ、元のスプールは空にします。巻き替え日は今日になります。</p><label>移す糸</label><select id="lineMoveSource" onchange="updateLineMoveSource()">
+${sources.map(key => `<option value="${key}">${escapeHtml(`${SPOOL_SHORT[key]}：${spoolLineShort(reel, key)}`)}</option>`).join("")}
+</select><label>移す先のリール</label><select id="lineMoveReel" onchange="updateLineMoveSpools()">
+${targets.map(entry => `<option value="${escapeAttr(entry.id)}" ${entry.id === firstTarget.id ? "selected" : ""}>${escapeHtml((entry.name || "無名リール") + (entry.id === reel.id ? "（同じリール）" : ""))}</option>`).join("")}
+</select><label>移す先のスプール</label><select id="lineMoveSpool"></select><label>長さ（m）※切った分は引く</label><input id="lineMoveLength" type="number" min="0" placeholder="長さ"><button class="stock-save" onclick="moveLineToSpool('${reel.id}')">糸を移す</button></div>`;
+}
+function updateLineMoveSource() {
+const reel = reels.find(entry => entry.id === selectedReelId);
+const source = document.getElementById("lineMoveSource");
+if (!reel || !source) return;
+document.getElementById("lineMoveLength").value = getSpoolLineData(reel, source.value).length || "";
+updateLineMoveSpools();
+}
+function updateLineMoveSpools() {
+const reelId = document.getElementById("lineMoveReel")?.value;
+const target = reels.find(entry => entry.id === reelId);
+const spoolSelect = document.getElementById("lineMoveSpool");
+if (!target || !spoolSelect) return;
+const sourceKey = document.getElementById("lineMoveSource").value;
+spoolSelect.innerHTML = spoolKeysOf(target)
+.filter(key => target.id !== selectedReelId || key !== sourceKey)
+.map(key => `<option value="${key}">${escapeHtml(`${SPOOL_SHORT[key]}：${spoolLineShort(target, key)}`)}</option>`).join("");
+}
+async function moveLineToSpool(sourceReelId) {
+try {
+const source = reels.find(entry => entry.id === sourceReelId);
+const sourceKey = document.getElementById("lineMoveSource")?.value;
+const target = reels.find(entry => entry.id === document.getElementById("lineMoveReel")?.value);
+const targetKey = document.getElementById("lineMoveSpool")?.value;
+if (!source || !target || !sourceKey || !targetKey || (source.id === target.id && sourceKey === targetKey) || !spoolHasLine(source, sourceKey)) {
+setStatus("移す糸と移す先を選択してください");
+return;
+}
+const moveDate = localToday();
+const line = getSpoolLineData(source, sourceKey);
+const usage = getSpoolUsage(source, sourceKey);
+const length = document.getElementById("lineMoveLength").value.trim();
+if (length && !(Number(length) >= 0)) {
+setStatus("長さは0以上の数字で入力してください");
+return;
+}
+const moved = { ...line, length, spooledAt: moveDate, usedAt: usage.usedAt, count: usage.count };
+const sourceName = source.name || "無名リール";
+const targetName = target.name || "無名リール";
+const sourceLabel = getSpoolLabel(source, sourceKey);
+const targetLabel = getSpoolLabel(target, targetKey);
+const overwrite = spoolHasLine(target, targetKey);
+const oldLine = getSpoolLineData(target, targetKey);
+const oldUsage = getSpoolUsage(target, targetKey);
+const message = [
+"糸を移します。",
+"",
+"移す糸:",
+`${getSpoolLineSummary(source, sourceKey)} / 使用${usage.count}回`,
+...(String(line.length || "") !== length ? [`長さ ${line.length || "-"}m → ${length || "-"}m`] : []),
+"",
+`元: 「${sourceName}」の${sourceLabel}（空になります）`,
+`先: 「${targetName}」の${targetLabel}`,
+"",
+...(overwrite ? ["移す先に今巻いてある糸:", `${getSpoolLineSummary(target, targetKey)} / 使用${oldUsage.count}回`, "この糸は外して、利用済みライン履歴に残します。", ""] : []),
+"実行しますか？"
+].join("\n");
+if (!confirm(message)) return;
+setStatus("糸を移しています...");
+const now = getTimestamp();
+let history = null;
+if (overwrite) {
+const note = [
+`使用${oldUsage.count}回`,
+oldUsage.usedAt ? `最終利用日 ${oldUsage.usedAt}` : "",
+`${moveDate}に「${sourceName}」の糸を移したため外しました`
+].filter(Boolean).join("・");
+// ストックから巻いたときの履歴がもうあれば、二重にせず、その1件に書き足す
+const existing = usedLineStocks.find(entry => entry.reelId === target.id && entry.spoolKey === targetKey && oldLine.spooledAt && entry.usedDate === oldLine.spooledAt
+&& (entry.name || "") === oldLine.productName && String(entry.size || "") === String(oldLine.size) && (entry.maker || "") === oldLine.maker);
+history = existing
+? { ...existing, length: oldLine.length, memo: [existing.memo, note].filter(Boolean).join(" / "), usedAt: now, updatedAt: now }
+: {
+id: createId(),
+maker: oldLine.maker,
+lineType: oldLine.type,
+name: oldLine.productName,
+size: oldLine.size,
+length: oldLine.length,
+quantity: 1,
+memo: note,
+reelId: target.id,
+reelName: target.name || "",
+spoolKey: targetKey,
+spoolLabel: targetLabel,
+usedDate: oldLine.spooledAt,
+usedAt: now,
+createdAt: now,
+updatedAt: now
+};
+}
+const changes = source.id === target.id
+? [{ id: source.id, data: { ...spoolLineUpdate(sourceKey, null), ...spoolLineUpdate(targetKey, moved) } }]
+: [{ id: source.id, data: spoolLineUpdate(sourceKey, null) }, { id: target.id, data: spoolLineUpdate(targetKey, moved) }];
+await saveLineMove(changes, history, now);
+selectedReelId = target.id;
+await load();
+setStatus(`「${targetName}」に糸を移しました`);
+} catch (e) {
+setStatus("糸を移せませんでした（元のままです）：" + e.message);
+console.error(e);
+}
+}
+/* 両方のリールと履歴を1回の保存でまとめて書く。途中で失敗したら全部元のまま */
+async function saveLineMove(changes, history, now) {
+const database = await openDatabase();
+return new Promise((resolve, reject) => {
+const transaction = database.transaction(["reels", "usedLineStocks"], "readwrite");
+const reelStore = transaction.objectStore("reels");
+let failure = null;
+changes.forEach(change => {
+const request = reelStore.get(change.id);
+request.onsuccess = () => {
+if (!request.result) {
+failure = new Error("対象のリールが見つかりません");
+transaction.abort();
+return;
+}
+reelStore.put({ ...request.result, ...change.data, id: change.id, updatedAt: now });
+};
+});
+if (history) transaction.objectStore("usedLineStocks").put(history);
+transaction.oncomplete = () => resolve();
+transaction.onerror = () => reject(failure || transaction.error);
+transaction.onabort = () => reject(failure || transaction.error || new Error("保存を中止しました"));
+});
 }
 function getSpoolLabel(reel, spoolKey) {
 if (spoolKey === "spare1") return `替えスプール①${reel.spare1SpoolSize ? `（${reel.spare1SpoolSize}）` : ""}`;
@@ -1679,6 +1867,9 @@ window.saveSelectedLineStock = saveSelectedLineStock;
 window.deleteLineStock = deleteLineStock;
 window.updateStockWindSpoolOptions = updateStockWindSpoolOptions;
 window.windSelectedStockToSpool = windSelectedStockToSpool;
+window.updateLineMoveSource = updateLineMoveSource;
+window.updateLineMoveSpools = updateLineMoveSpools;
+window.moveLineToSpool = moveLineToSpool;
 window.saveSelectedUsedLineStock = saveSelectedUsedLineStock;
 window.deleteUsedLineStock = deleteUsedLineStock;
 window.selectLineMemo = selectLineMemo;
