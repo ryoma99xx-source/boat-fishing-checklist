@@ -9,6 +9,8 @@
    "sub": ["あの手この手で18本。だがしかし竿頭は、", "自分の釣りを貫き通した達人"],
    "meta": "2026.12.22　横須賀沖　長谷川丸"}
 top：横1080に縮めた写真の、上から何pxを切り落とすか（高さ930を使う）。label は省いてよい。
+label_side："right" にするとラベルを右上に置く（左上だと魚などに重なるとき）。
+書体：M PLUS 1p（オーナー決定 2026-12-30）。
 写真は切り抜きと縮小だけ（色などは変えない）。タイトルが長いときは、幅に収まるまで自動で小さくする。
 """
 import html, json, os, subprocess, sys, tempfile
@@ -21,14 +23,13 @@ with tempfile.TemporaryDirectory() as t:
     im = im.resize((1080, round(im.height * 1080 / im.width))); y = c.get('top', 0)
     if y < 0 or y + 930 > im.height: sys.exit(f'top は 0〜{im.height - 930} にしてください')
     im.crop((0, y, 1080, y + 930)).save(t + '/p.png')
-    face = ''.join(f"@font-face{{font-family:{f};font-weight:{w};src:url(file://{HERE}/fonts/zen-kaku-gothic-new-{s}-{w}-normal.woff2)}}"
-                   for f, s in (('ZL', 'latin'), ('ZJ', 'japanese')) for w in (500, 900))
+    face = ''.join(f"@font-face{{font-family:MP;font-weight:{w};src:url(file://{HERE}/fonts/mplus-1p-{w}.woff2)}}" for w in (500, 800))
     label = f'<div class="l">{e(c["label"])}</div>' if c.get('label') else ''
     open(t + '/e.html', 'w', encoding='utf-8').write(f'''<!doctype html><meta charset="utf-8"><style>{face}
-*{{margin:0;padding:0;box-sizing:border-box}}body{{width:1080px;height:1350px;overflow:hidden;position:relative;background:#0d1624;color:#fff;font-family:ZL,ZJ;font-feature-settings:"palt"}}
+*{{margin:0;padding:0;box-sizing:border-box}}body{{width:1080px;height:1350px;overflow:hidden;position:relative;background:#0d1624;color:#fff;font-family:MP;font-feature-settings:"palt"}}
 img{{display:block}}div{{position:absolute;white-space:nowrap}}
-.l{{left:60px;top:56px;background:#41c9c6;color:#0d1624;font-weight:900;font-size:50px;line-height:1;padding:20px 28px 22px;letter-spacing:.03em}}
-.t{{left:60px;top:982px;font-weight:900;font-size:73px;letter-spacing:.01em}}
+{'.l{right:60px' if c.get('label_side') == 'right' else '.l{left:60px'};top:56px;background:#41c9c6;color:#0d1624;font-weight:800;font-size:50px;line-height:1;padding:20px 28px 22px;letter-spacing:.03em}}
+.t{{left:60px;top:982px;font-weight:800;font-size:73px;letter-spacing:.01em}}
 .s{{left:62px;top:1126px;font-weight:500;font-size:37px;line-height:1.6;color:#d5dde6}}
 .m{{left:62px;bottom:38px;font-weight:500;font-size:25px;letter-spacing:.06em;color:#41c9c6}}</style>
 <img src="p.png">{label}<div class="t">{e(c["title"])}</div><div class="s">{"<br>".join(map(e, c["sub"]))}</div><div class="m">{e(c["meta"])}</div>''')
