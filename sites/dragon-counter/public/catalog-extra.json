@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01",
+ "updated": "2027-01-01",
  "note": "カタログに後から足すテンヤ。月1回ここに追記する（指示書の「毎月の新商品追加」を参照）",
  "items": [
   {
@@ -1991,6 +1991,926 @@
    "c": "超マイワシゼブラ",
    "s": "",
    "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "01 グロー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "02 パープルピンク(ケイムラ)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "03 赤金",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "04 イワシ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "05 Wグローゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "06 パープルゼブラグロー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "07 シルバーキャンディー(腹グロー)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "08 今永イワシ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "09 カオスブラック",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "10 トロピカルチャート",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "11 ホワイトケイムラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "12 パチャゴ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "13 腹黒ピンク",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 60,
+   "c": "14 ラテングリーン",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "01 グロー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "02 パープルピンク(ケイムラ)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "03 赤金",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "04 イワシ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "05 Wグローゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "06 パープルゼブラグロー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "07 シルバーキャンディー(腹グロー)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "08 今永イワシ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "09 カオスブラック",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "10 トロピカルチャート",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "OWNER",
+   "p": "掛獲船太刀魚テンヤ",
+   "u": "https://www.owner.co.jp/search/20163/",
+   "h": false,
+   "z": 80,
+   "c": "11 ホワイトケイムラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー シングルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "01 アカレンジャー(グロー)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー シングルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "02 アオレンジャー(グロー)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー シングルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "03 ミドレンジャー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー シングルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "04 モモレンジャー(グロー)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー シングルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "05 蛍光オレンジャー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー シングルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "06 パープルレンジャー(グロー＆ケイムラ)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー シングルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "07 モンゲンジャー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー シングルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "08 ブラックデビル",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー シングルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "09 グローデビル(グロー)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー ダブルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "01 アカレンジャー(グロー)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー ダブルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "02 アオレンジャー(グロー)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー ダブルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "03 ミドレンジャー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー ダブルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "04 モモレンジャー(グロー)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー ダブルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "05 蛍光オレンジャー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー ダブルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "06 パープルレンジャー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー ダブルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "07 モンゲンジャー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー ダブルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "08 ブラックデビル",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "START",
+   "p": "タチレンジャー ダブルフック",
+   "u": "https://start2013.com/products/tachiranger",
+   "h": false,
+   "z": 60,
+   "c": "09 グローデビル(グロー)",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫船太刀魚テンヤ 速掛型２（SW417）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW417/index.html",
+   "h": false,
+   "z": 60,
+   "c": "妖艶グロー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫船太刀魚テンヤ 速掛型２（SW417）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW417/index.html",
+   "h": false,
+   "z": 60,
+   "c": "ブルーグロー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫船太刀魚テンヤ 速掛型２（SW417）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW417/index.html",
+   "h": false,
+   "z": 80,
+   "c": "妖艶グロー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫船太刀魚テンヤ 速掛型２（SW417）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW417/index.html",
+   "h": false,
+   "z": 80,
+   "c": "ブルーグロー",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫船太刀魚テンヤ 誘い速掛（SW415）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW415/",
+   "h": false,
+   "z": 60,
+   "c": "夜光",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫船太刀魚テンヤ 誘い速掛（SW415）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW415/",
+   "h": false,
+   "z": 60,
+   "c": "ケイムラムラピン夜光ドット",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫船太刀魚テンヤ 誘い速掛（SW415）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW415/",
+   "h": false,
+   "z": 60,
+   "c": "アカキン網目夜光",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫船太刀魚テンヤ 誘い速掛（SW415）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW415/",
+   "h": false,
+   "z": 80,
+   "c": "夜光",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫船太刀魚テンヤ 誘い速掛（SW415）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW415/",
+   "h": false,
+   "z": 80,
+   "c": "ケイムラムラピン夜光ドット",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫 ライト船太刀魚テンヤ 大鈎仕様（SW416）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW416/",
+   "h": false,
+   "z": 20,
+   "c": "夜光",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "HAYABUSA",
+   "p": "瞬貫 ライト船太刀魚テンヤ 大鈎仕様（SW416）",
+   "u": "https://www.hayabusa.co.jp/hayabusa/products/SW416/",
+   "h": false,
+   "z": 20,
+   "c": "ケイムラムラピン夜光ゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 30,
+   "c": "夜光",
+   "s": "生産終了・在庫のみ",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 40,
+   "c": "夜光",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 40,
+   "c": "パープルゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 40,
+   "c": "イエローゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 40,
+   "c": "マットブラック",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 50,
+   "c": "夜光",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 50,
+   "c": "パープルゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 50,
+   "c": "イエローゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 50,
+   "c": "マットブラック",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 60,
+   "c": "夜光",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 60,
+   "c": "パープルゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 60,
+   "c": "イエローゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 1本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 60,
+   "c": "マットブラック",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 30,
+   "c": "夜光",
+   "s": "生産終了・在庫のみ",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 40,
+   "c": "夜光",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 40,
+   "c": "パープルゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 40,
+   "c": "イエローゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 40,
+   "c": "マットブラック",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 50,
+   "c": "夜光",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 50,
+   "c": "パープルゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 50,
+   "c": "イエローゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 50,
+   "c": "マットブラック",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 60,
+   "c": "夜光",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 60,
+   "c": "パープルゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 60,
+   "c": "イエローゼブラ",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチ魚夜光魚型 2本針",
+   "u": "https://www.mr-dragon.jp/products/sea-fishing/fishing-lure/13226/",
+   "h": false,
+   "z": 60,
+   "c": "マットブラック",
+   "s": "",
+   "a": ""
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤ Rhythm 替えヘッド",
+   "u": "https://www.daiwa.com/jp/product/qsw8oko",
+   "h": true,
+   "z": 40,
+   "c": "マットレモンオレンジゼブラ",
+   "s": "",
+   "a": "2026-11-04"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤ Rhythm 替えヘッド",
+   "u": "https://www.daiwa.com/jp/product/qsw8oko",
+   "h": true,
+   "z": 40,
+   "c": "ミドキンゼブラ",
+   "s": "",
+   "a": "2026-11-04"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤ Rhythm 替えヘッド",
+   "u": "https://www.daiwa.com/jp/product/qsw8oko",
+   "h": true,
+   "z": 40,
+   "c": "不夜城",
+   "s": "",
+   "a": "2026-11-04"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤ Rhythm 替えヘッド",
+   "u": "https://www.daiwa.com/jp/product/qsw8oko",
+   "h": true,
+   "z": 50,
+   "c": "マットレモンオレンジゼブラ",
+   "s": "",
+   "a": "2026-11-04"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤ Rhythm 替えヘッド",
+   "u": "https://www.daiwa.com/jp/product/qsw8oko",
+   "h": true,
+   "z": 50,
+   "c": "ミドキンゼブラ",
+   "s": "",
+   "a": "2026-11-04"
+  },
+  {
+   "m": "DAIWA",
+   "p": "船タチウオテンヤ Rhythm 替えヘッド",
+   "u": "https://www.daiwa.com/jp/product/qsw8oko",
+   "h": true,
+   "z": 50,
+   "c": "不夜城",
+   "s": "",
+   "a": "2026-11-04"
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチウオ専用テンヤ 爆 1本針",
+   "u": "",
+   "h": false,
+   "z": 40,
+   "c": "夜光",
+   "s": "生産終了・在庫のみ",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチウオ専用テンヤ 爆 1本針",
+   "u": "",
+   "h": false,
+   "z": 50,
+   "c": "夜光",
+   "s": "生産終了・在庫のみ",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチウオ専用テンヤ 爆 1本針",
+   "u": "https://www.mr-dragon.jp/products/goods/bait/6262/",
+   "h": false,
+   "z": 60,
+   "c": "夜光",
+   "s": "生産終了・在庫のみ",
+   "a": "2026-12-01"
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチウオ専用テンヤ 爆 2本針",
+   "u": "",
+   "h": false,
+   "z": 40,
+   "c": "夜光",
+   "s": "生産終了・在庫のみ",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチウオ専用テンヤ 爆 2本針",
+   "u": "",
+   "h": false,
+   "z": 50,
+   "c": "夜光",
+   "s": "生産終了・在庫のみ",
+   "a": ""
+  },
+  {
+   "m": "マルシン漁具",
+   "p": "タチウオ専用テンヤ 爆 2本針",
+   "u": "https://www.mr-dragon.jp/products/goods/bait/6262/",
+   "h": false,
+   "z": 60,
+   "c": "夜光",
+   "s": "生産終了・在庫のみ",
+   "a": "2026-12-01"
   }
  ]
 }

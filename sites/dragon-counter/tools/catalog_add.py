@@ -87,7 +87,8 @@ def main():
         have[key(m, p, z, c)] = {"m": m, "p": p, "z": z, "c": c, "s": st}
     extra = json.load(open(EXTRA, encoding="utf-8"))
     for x in extra["items"]:
-        have.setdefault(key(x["m"], x["p"], x["z"], x["c"]), x)
+        k = key(x["m"], x["p"], x["z"], x["c"])
+        have[k] = {**have[k], "s": x.get("s", "")} if k in have else x  # later entries win for status (same as the app)
     today = datetime.date.today().isoformat()
     if sys.argv[1] == "--export":
         export_all(have, extra.get("updated", "")); print(f"catalog-all.json / catalog-all.txt を書き出しました（{len(have)} 件）"); return

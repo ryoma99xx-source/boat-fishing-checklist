@@ -6,8 +6,8 @@
    "path": "/catalog-extra.json",
    "file": "catalog-extra.json",
    "content_type": "application/json; charset=utf-8",
-   "bytes": 47737,
-   "sha256": "4d27f4b0e85a63b980f959e8c719a84dbb7ce10a241157358e3788ead2afb001",
+   "bytes": 68349,
+   "sha256": "1b1713d43c39a57d6305b7e8c647aeeeaf139d8675d0dcb3876a83ec8d002fa4",
    "found_by": "release zip",
    "modifications": []
   },
