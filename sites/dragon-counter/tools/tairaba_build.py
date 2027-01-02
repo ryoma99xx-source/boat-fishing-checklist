@@ -44,6 +44,12 @@ def RX(pat, new, n=1, flags=0):
     s = s2
 
 
+# ───────── ドラゴンカウンターだけの機能（太刀魚の「早巻き」、記録一覧の色分けラベル）を、派生アプリの元からは外す。
+# tools/dragon-only.json = [{"dragon": 今の行, "base": 派生アプリで使う行}]。ドラゴン側でその行が変わると、ここで止まる
+# （そのときは、変えた行の dragon を今の行に、base を派生アプリで使う行に直す。共通の直しは base にも入れる）
+for _p in json.load(open(os.path.join(HERE, 'dragon-only.json'), encoding='utf-8')):
+    R(_p['dragon'], _p['base'])
+
 # ───────── name, addresses, icons
 R('<title>ドラゴンカウンター｜TOKYO BAY FISHING</title>', '<title>タイラバカウンター｜TOKYO BAY FISHING</title>')
 RX(r'<meta name="description" content="[^"]*">',

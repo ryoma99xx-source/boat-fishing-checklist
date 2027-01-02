@@ -425,7 +425,8 @@ def push():
             if b.returncode:
                 print('記事パックを作れませんでした:', (b.stdout + b.stderr)[-300:]); return 1
             T.rezip(z, n)   # やり直しのたびに圧縮の強さを変える（SiteGuard の 403 対策）
-            r = subprocess.run([sys.executable, cf, 'update', str(POST_ID), z, '--allow-published'], capture_output=True, text=True)
+            # --allow-block-loss：この記事は本文を全部ここで作っているので、ブロックエディターの形でも上書きしてよい（オーナー了承 2027-01-02）
+            r = subprocess.run([sys.executable, cf, 'update', str(POST_ID), z, '--allow-published', '--allow-block-loss'], capture_output=True, text=True)
         out = r.stdout + r.stderr
         if r.returncode == 0:
             if not same:

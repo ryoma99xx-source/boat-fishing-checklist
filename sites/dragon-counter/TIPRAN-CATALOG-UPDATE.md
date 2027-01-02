@@ -30,10 +30,13 @@
    - **必ず確認シートを作って目で見る**（そのエギ・シンカーだけが写っているか・色の取り違えが無いか・文字や別の写真が混ざっていないか）。写真が見つからない色は報告に「写真なし：…」と書く（カタログには足したままでよい）
    - `work/` は git に入れない
 7. アプリを作り直す（順番が大事）：`python3 tools/tairaba_build.py` → `python3 tools/tipran_build.py` → `git checkout public/tairaba/index.html`（タイラバは変えない）
+   - ドラゴンカウンターだけの機能（早巻き・記録一覧の色分けラベル）は `tools/dragon-only.json` で外してから組み立てる。`patch failed` で止まったら、ドラゴン側でその行が変わったということ。同じ場所の `dragon`（今の行）と `base`（派生アプリで使う行）を直す
+   - 組み立てたあと `git diff public/tipran/index.html` を見て、カタログと共通の直し以外が変わっていないことを確かめる
 8. カタログのページと記事の元を作り直す：`python3 tools/egi_page.py`
 9. `DEPLOY` の日時行を書き換えて、`git add sites/dragon-counter wordpress/egi-catalog` → commit → push（DEPLOY が変わったコミットの push で公開される）。数分後に https://dragon-counter.cutlassfish.tokyo/egi-catalog/ の製品数・色数が変わったことを確かめる
 10. **記事も更新する**：`python3 tools/egi_page.py --push`。エギ・シンカーカタログの記事（https://cutlassfish.tokyo/article/tipran-egi-catalog/ 、記事ID 1420）の本文とアイキャッチが、いまのカタログで差し替わる（オーナーの指示で、この記事はカタログに合わせて毎月更新する）
     - 環境変数 `WP_USER` / `WP_APP_PASSWORD` が要る（値は表示しない）。無いとき・失敗したときは、そのまま報告に書く（ページは更新済みなので、作業は止めない）
+    - この記事は本文を全部 `egi_page.py` が作るので、ブロックエディターの形（raw）でも上書きする（オーナー了承 2027-01-02）。管理画面で本文に手を入れても、次の更新で消える
     - 終わったら `git add wordpress/egi-catalog` → commit → push（アイキャッチが変わったときは `featured.json` が書き換わる）
 11. 最後に、調べたメーカー、追加したエギ・シンカー（製品・色・号数・重さ）、旧モデルにしたもの、足した写真、確かめられず外したもの・写真が無いもの、記事を更新できたかを日本語で5行以内にまとめる。足すものが無ければ「追加なし」と一言
 

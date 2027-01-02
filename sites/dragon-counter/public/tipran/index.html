@@ -1298,6 +1298,14 @@ function fixSbj(s){const M=(s.cfg.mig=s.cfg.mig||{});if(M.sbj1)return;M.sbj1=1;c
     for(const k in sn){const x=sn[k];for(const f of ['reel','label','short'])if(typeof x[f]==='string'&&one.test(x[f])){x[f]=x[f].replace(all,to);ch=true}}
     if(ch){tr.updatedAt=Date.now();if(s.dirty&&s.dirty.trips&&!s.dirty.trips.includes(id))s.dirty.trips.push(id)}}
   if(cfg&&s.dirty)s.dirty.cfg=true}
+/* 2026-12-24 オーナー指示：船名「一ノ瀬丸」は正しくは「一之瀬丸」。登録した船と、過去の釣行・選択中の船名を一度だけ直す */
+function fixIchi(s){const M=(s.cfg.mig=s.cfg.mig||{});if(M.ichi1)return;M.ichi1=1;const ng='一ノ瀬丸',ok='一之瀬丸';let cfg=false;
+  const L=s.cfg.boats||[],old=L.find(b=>b.name===ng),cur=L.find(b=>b.name===ok);
+  if(old){cfg=true;if(cur){cur.spots=[...new Set([...(cur.spots||[]),...(old.spots||[])])];s.cfg.boats=L.filter(b=>b!==old)}else old.name=ok}
+  if(cfg)s.cfg.updatedAt=Date.now();
+  for(const id in s.trips){const tr=s.trips[id];if(tr&&tr.boat===ng){tr.boat=ok;tr.updatedAt=Date.now();if(s.dirty&&s.dirty.trips&&!s.dirty.trips.includes(id))s.dirty.trips.push(id)}}
+  if(s.prefs&&s.prefs.boat===ng)s.prefs.boat=ok;
+  if(cfg&&s.dirty)s.dirty.cfg=true}
 function migrateState(s){
   if(s.gear&&!s.cfg){const sp=defaultSpecies();sp[0].rigs=s.gear.tenya||sp[0].rigs;sp[0].baits=s.gear.bait||sp[0].baits;
     s.cfg={species:sp,boats:s.gear.boats||[],updatedAt:s.gear.updatedAt||0};delete s.gear}
@@ -1305,7 +1313,7 @@ function migrateState(s){
   migrateCfg(s.cfg);const ta=s.cfg.species.find(x=>x.id==='tachiuo');
   if(SOLO&&!s.soloV){if(s.trips['sample-fugu'])delete s.trips['sample-fugu'];if(ta)ta.hidden=false;if(s.prefs)s.prefs.sp=SOLO;s.soloV=true}
   for(const id in s.trips)migrateTrip(s.trips[id]);
-  s.dirty=s.dirty||{trips:[],cfg:false};if('gear' in s.dirty){s.dirty.cfg=s.dirty.cfg||s.dirty.gear;delete s.dirty.gear}fixSbj(s);
+  s.dirty=s.dirty||{trips:[],cfg:false};if('gear' in s.dirty){s.dirty.cfg=s.dirty.cfg||s.dirty.gear;delete s.dirty.gear}fixSbj(s);fixIchi(s);
   s.ui=s.ui||{};s.ui.tab=s.ui.tab||'rec';s.prefs=s.prefs||{};s.prefs.g=s.prefs.g||{};
   if(!s.samplesV2){delete s.trips.sample;s.samplesV2=true}
   if(SOLO&&s.trips['sample-fugu'])delete s.trips['sample-fugu'];
@@ -3125,6 +3133,7 @@ let DG_URI=null;
 const dgUri=()=>{if(DG_URI===null){const m=[...document.querySelectorAll('style')].map(x=>x.textContent).join('').match(/\.ic-dragon\{background-image:url\((data:image\/[a-z]+;base64,[^)]+)\)/);DG_URI=m?m[1]:''}return DG_URI};
 const DGI=(cx,cy,d)=>`<use href="#dgI" x="${r1(cx-d/2)}" y="${r1(cy-d/2)}" width="${r1(d)}" height="${r1(d)}"/>`;
 const dgDefs=o=>o.some(x=>x.includes('#dgI'))&&dgUri()?`<defs><clipPath id="dgC"><circle cx="32" cy="32" r="32"/></clipPath><symbol id="dgI" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2a1600"/><image href="${dgUri()}" width="64" height="64" clip-path="url(#dgC)"/></symbol></defs>`:'';
+const fitKind=(t,w,col)=>{const u=[...t].reduce((a,c)=>a+(c===' '?.3:/[\x00-\x7f]/.test(c)?.62:1),0),z=Math.max(12,Math.min(15,Math.floor(w/u*10)/10));return [u*z<=w?t:clip(t,w,z),{size:z,bold:1,fill:col}]};
 function listSVG(tr){const W=600,X0=28,RH=40,ev=sortEv(tr),o=[];const nCatch=ev.filter(e=>e.kind==='catch').length;
   o.push(TX(X0,50,'記録一覧',{size:26,bold:1}));o.push(TX(W-X0,50,nCatch?`釣果 ${nCatch}`:'',{size:17,bold:1,fill:P.catch,anchor:'end'}));
   o.push(TX(X0,78,`${jdate(tr.date)}｜${tr.boat||''}${tr.port?'（'+tr.port+'）':''}`,{size:15,fill:P.muted}));
@@ -3138,7 +3147,7 @@ function listSVG(tr){const W=600,X0=28,RH=40,ev=sortEv(tr),o=[];const nCatch=ev.
       if(tw(tk)<=GW){cur=tk;return}let w=0;for(const c of [...tk]){if(w+cw(c)>GW&&cur){gl.push(cur);cur='';w=0}cur+=c;w+=cw(c)}});if(cur)gl.push(cur);
     if(gl.length>6){gl.length=6;gl[5]=clip(gl[5]+'…',GW,14)}const rh=Math.max(RH,gl.length*19+18);
     if(i%2===0)o.push(`<rect x="16" y="${y}" width="${W-32}" height="${rh}" rx="8" fill="#eef4f6"/>`);
-    o.push(TX(X0,y+27,hm(e.t),{size:19,bold:1}));const dgn=e.kind==='catch'&&e.dragon;if(dgn)o.push(DGI(X0+81,y+RH/2,24));o.push(TX(X0+(dgn?98:70),y+27,clip(kind,dgn?100:128,15),{size:15,bold:1,fill:col}));
+    o.push(TX(X0,y+27,hm(e.t),{size:19,bold:1}));const dgn=e.kind==='catch'&&e.dragon;if(dgn)o.push(DGI(X0+81,y+RH/2,24));o.push(TX(X0+(dgn?98:70),y+27,...fitKind(kind,dgn?104:132,col)));
     gl.forEach((l,k)=>o.push(TX(X0+206,y+(gl.length>1?24:27)+k*19,l,{size:14,fill:P.muted})));y+=rh});
   if(!ev.length){o.push(TX(X0,y+30,'記録がありません',{size:15,fill:P.muted}));y+=50}
   const H=y+24;
