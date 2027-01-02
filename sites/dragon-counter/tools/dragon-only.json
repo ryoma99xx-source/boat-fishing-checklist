@@ -102,5 +102,13 @@
  {
   "dragon": "  if(anyChip){o.push(TX(X0,y+22,'塗り＝誘い中　白抜き＝ステイ中',{size:12,fill:P.muted}));y+=26}\n",
   "base": ""
+ },
+ {
+  "dragon": "/* 2026-12-24 オーナー指示：船名「一ノ瀬丸」は正しくは「一之瀬丸」。登録した船と、過去の釣行・選択中の船名を一度だけ直す */\nfunction fixIchi(s){const M=(s.cfg.mig=s.cfg.mig||{});if(M.ichi1)return;M.ichi1=1;const ng='一ノ瀬丸',ok='一之瀬丸';let cfg=false;\n  const L=s.cfg.boats||[],old=L.find(b=>b.name===ng),cur=L.find(b=>b.name===ok);\n  if(old){cfg=true;if(cur){cur.spots=[...new Set([...(cur.spots||[]),...(old.spots||[])])];s.cfg.boats=L.filter(b=>b!==old)}else old.name=ok}\n  if(cfg)s.cfg.updatedAt=Date.now();\n  for(const id in s.trips){const tr=s.trips[id];if(tr&&tr.boat===ng){tr.boat=ok;tr.updatedAt=Date.now();if(s.dirty&&s.dirty.trips&&!s.dirty.trips.includes(id))s.dirty.trips.push(id)}}\n  if(s.prefs&&s.prefs.boat===ng)s.prefs.boat=ok;\n  if(cfg&&s.dirty)s.dirty.cfg=true}\n",
+  "base": ""
+ },
+ {
+  "dragon": "fixSbj(s);fixIchi(s);",
+  "base": "fixSbj(s);"
  }
 ]

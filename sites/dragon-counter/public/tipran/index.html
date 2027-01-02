@@ -1298,14 +1298,6 @@ function fixSbj(s){const M=(s.cfg.mig=s.cfg.mig||{});if(M.sbj1)return;M.sbj1=1;c
     for(const k in sn){const x=sn[k];for(const f of ['reel','label','short'])if(typeof x[f]==='string'&&one.test(x[f])){x[f]=x[f].replace(all,to);ch=true}}
     if(ch){tr.updatedAt=Date.now();if(s.dirty&&s.dirty.trips&&!s.dirty.trips.includes(id))s.dirty.trips.push(id)}}
   if(cfg&&s.dirty)s.dirty.cfg=true}
-/* 2026-12-24 オーナー指示：船名「一ノ瀬丸」は正しくは「一之瀬丸」。登録した船と、過去の釣行・選択中の船名を一度だけ直す */
-function fixIchi(s){const M=(s.cfg.mig=s.cfg.mig||{});if(M.ichi1)return;M.ichi1=1;const ng='一ノ瀬丸',ok='一之瀬丸';let cfg=false;
-  const L=s.cfg.boats||[],old=L.find(b=>b.name===ng),cur=L.find(b=>b.name===ok);
-  if(old){cfg=true;if(cur){cur.spots=[...new Set([...(cur.spots||[]),...(old.spots||[])])];s.cfg.boats=L.filter(b=>b!==old)}else old.name=ok}
-  if(cfg)s.cfg.updatedAt=Date.now();
-  for(const id in s.trips){const tr=s.trips[id];if(tr&&tr.boat===ng){tr.boat=ok;tr.updatedAt=Date.now();if(s.dirty&&s.dirty.trips&&!s.dirty.trips.includes(id))s.dirty.trips.push(id)}}
-  if(s.prefs&&s.prefs.boat===ng)s.prefs.boat=ok;
-  if(cfg&&s.dirty)s.dirty.cfg=true}
 function migrateState(s){
   if(s.gear&&!s.cfg){const sp=defaultSpecies();sp[0].rigs=s.gear.tenya||sp[0].rigs;sp[0].baits=s.gear.bait||sp[0].baits;
     s.cfg={species:sp,boats:s.gear.boats||[],updatedAt:s.gear.updatedAt||0};delete s.gear}
@@ -1313,7 +1305,7 @@ function migrateState(s){
   migrateCfg(s.cfg);const ta=s.cfg.species.find(x=>x.id==='tachiuo');
   if(SOLO&&!s.soloV){if(s.trips['sample-fugu'])delete s.trips['sample-fugu'];if(ta)ta.hidden=false;if(s.prefs)s.prefs.sp=SOLO;s.soloV=true}
   for(const id in s.trips)migrateTrip(s.trips[id]);
-  s.dirty=s.dirty||{trips:[],cfg:false};if('gear' in s.dirty){s.dirty.cfg=s.dirty.cfg||s.dirty.gear;delete s.dirty.gear}fixSbj(s);fixIchi(s);
+  s.dirty=s.dirty||{trips:[],cfg:false};if('gear' in s.dirty){s.dirty.cfg=s.dirty.cfg||s.dirty.gear;delete s.dirty.gear}fixSbj(s);
   s.ui=s.ui||{};s.ui.tab=s.ui.tab||'rec';s.prefs=s.prefs||{};s.prefs.g=s.prefs.g||{};
   if(!s.samplesV2){delete s.trips.sample;s.samplesV2=true}
   if(SOLO&&s.trips['sample-fugu'])delete s.trips['sample-fugu'];
