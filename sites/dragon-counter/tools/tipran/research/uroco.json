@@ -1,0 +1,97 @@
+{
+ "maker": "ウロコ",
+ "egis": [
+  {
+   "series": "ウロコロUTR",
+   "url": "https://urocolure.com/products/post-17478/",
+   "sizes": [
+    {
+     "size": "3.0",
+     "weights": [
+      25
+     ]
+    },
+    {
+     "size": "3.5",
+     "weights": [
+      30
+     ]
+    }
+   ],
+   "colors": [
+    "パープル/パープル",
+    "グリーンオイル/パープル",
+    "レッドオイル/パープル",
+    "レッド/ピンクパープル",
+    "赤金/オリーブ",
+    "オレンジ/オレンジ",
+    "金/オレンジオリーブ",
+    "レッドオイル/レッドブラック",
+    "ゴールド/パープルストライプ",
+    "パープル/オリーブストライプ",
+    "クリア/トマトレッドストライプ"
+   ],
+   "note": "2027-01-02 追加。公式の注文書PDFで色名・号数・重さを確認。色番号 #001UV〜#008UV・#017・#018・#019UV。（番号は外した）",
+   "discontinued": false
+  },
+  {
+   "series": "ウロコロUTR RT",
+   "url": "https://urocolure.com/products/post-17887/",
+   "sizes": [
+    {
+     "size": "3.5",
+     "weights": [
+      30
+     ]
+    }
+   ],
+   "colors": [
+    "パープルオイル/パープル",
+    "グリーンパープル/白スギパープル",
+    "レッドパープル/赤スギパープル",
+    "グリーンレッド/パープルストライプ",
+    "赤金/オレンジスギブラウン",
+    "金/オレンジオリーブストライプ",
+    "チャート/オレンジ",
+    "レッドパープル/レッドブラック"
+   ],
+   "note": "2027-01-02 追加。公式の注文書PDFで色名・号数・重さを確認。ラトル入り。色番号 #009UV〜#016UV。（番号は外した）",
+   "discontinued": false
+  },
+  {
+   "series": "ウロコロUTR URC 2027 LTD",
+   "url": "https://urocolure.com/products/post-19866/",
+   "sizes": [
+    {
+     "size": "3.0",
+     "weights": [
+      25
+     ]
+    },
+    {
+     "size": "3.5",
+     "weights": [
+      30
+     ]
+    }
+   ],
+   "colors": [
+    "パープルグリーン/ライムパープル",
+    "パープルレッド/チャートパープル",
+    "パープル金/オレンジパープル",
+    "パープルブルー/ブラックパープル",
+    "パールクリア/ピンクパープル"
+   ],
+   "note": "2027-01-02 追加。公式の注文書PDFで色名・号数・重さを確認。2027年の限定。色番号 #057LT〜#060LT・#061UVLT。（番号は外した）",
+   "discontinued": false
+  }
+ ],
+ "sources": [
+  "https://urocolure.com/products/post-17478/",
+  "https://urocolure.com/products/post-17887/",
+  "https://urocolure.com/products/post-19866/",
+  "https://urocolure.com/wp-content/uploads/2026/03/UROCORO-UTR-PRICE-PDF-2026.12.15.pdf",
+  "https://urocolure.com/wp-content/uploads/2026/03/UROCORO-UTR-RT-PRICE-PDF-2026.03.25.pdf",
+  "https://urocolure.com/wp-content/uploads/2026/12/UROCORO-UTR-URC-2027-LTD-PRICE-PDF-2026.12.15.pdf"
+ ]
+}

@@ -38,9 +38,12 @@
     "#18 トロピカルピーチ/クリアピンクUV",
     "#19 紫陽花/クリアパープルUV",
     "#20 アカハタモドキ/オレンジ",
-    "#101 シルエットブラック"
+    "#101 シルエットブラック",
+    "#21 朧アジ/クリアUV",
+    "#22 夕焼け/クリアUV",
+    "#23 宵錦/レッド"
    ],
-   "note": "Tip-run dedicated egi. Same 20 colours in both sizes. #18-#20 are 2026年新色. Made in Philippines. ¥1,400 (3号) / ¥1,450 (3.5号) excl. tax.",
+   "note": "Tip-run dedicated egi. Same 20 colours in both sizes. #18-#20 are 2026年新色. Made in Philippines. ¥1,400 (3号) / ¥1,450 (3.5号) excl. tax. 2027-01-02: #21〜#23（2027年新色）を追加。3号は2027年7月、3.5号は8月に再入荷予定（公式）。",
    "discontinued": false
   },
   {
@@ -103,9 +106,13 @@
     "#18 トロピカルピーチ/クリアピンクUV",
     "#19 紫陽花/クリアパープルUV",
     "#20 アカハタモドキ/オレンジ",
-    "#101 シルエットブラック"
+    "#101 シルエットブラック",
+    "#04 パープル/レッドアジ",
+    "#21 朧アジ/クリアUV",
+    "#22 夕焼け/クリアUV",
+    "#23 宵錦/レッド"
    ],
-   "note": "URL slug 'ティップランナーchibi'. Colour chart lists #09 ピンクグロー but the spec/JAN table omits #09 (possible gap). #18-#20 are 2026年新色. 2026-11-12: #04 パープル/レッドアジ removed (not on the official Chibi page or JAN list; 3号 ティップランナー only).",
+   "note": "URL slug 'ティップランナーchibi'. Colour chart lists #09 ピンクグロー but the spec/JAN table omits #09 (possible gap). #18-#20 are 2026年新色. 2026-11-12: #04 パープル/レッドアジ removed (not on the official Chibi page or JAN list; 3号 ティップランナー only). 2027-01-02: #04 と #21〜#23（新色）を追加。公式ページで2027年6月発売予定。",
    "discontinued": false
   },
   {
@@ -150,9 +157,12 @@
     "#05 パープル/グリーン",
     "#11 マジカルケイムラ/クリア",
     "#12 アジ/パープル",
-    "#16 ジュエルケイムラ"
+    "#16 ジュエルケイムラ",
+    "#06 ピンクパープル/ゴールド",
+    "#08 オレンジピンク/マーブル",
+    "#19 紫陽花/クリアパープルUV"
    ],
-   "note": "Page (2025.12) says '今期生産分の受注は終了いたしました' (orders for this season's production closed) - not marked discontinued.",
+   "note": "Page (2025.12) says '今期生産分の受注は終了いたしました' (orders for this season's production closed) - not marked discontinued. 2027-01-02: 2027年新色 #06・#08・#19 を追加（2027年6月発売予定）。公式の写真一覧は #08 オレンジピンク/マーブル・#19 紫陽花、JAN表は「#08 オレンジピンク/パープル」「#20 紫陽花」と食い違う。写真一覧と他のティップランナーの表記に合わせた。",
    "discontinued": false
   },
   {
@@ -189,9 +199,14 @@
     "#12 クリスタルピンク/ケイムラ",
     "#13 オーロラスカイ/ケイムラ",
     "#14 イトヨリ/夜光",
-    "#15 アナハゼ/夜光"
+    "#15 アナハゼ/夜光",
+    "#16 オレンジ/ゴールド",
+    "#17 クリアショコラ/ケイムラ",
+    "#18 クリアパープル/ケイムラ",
+    "#19 カピーブルー/ケイムラ",
+    "#20 海ぶどうクリア/ケイムラ"
    ],
-   "note": "UNCERTAIN SCOPE: tagged 'ティップラン（ボートエギング）' and 'オフショア' on the official site but not listed in the エギ・スッテ＞ティップラン category; light casting egi with sinker hanger (released 2025.12). Made in China. ¥1,200 excl. tax.",
+   "note": "UNCERTAIN SCOPE: tagged 'ティップラン（ボートエギング）' and 'オフショア' on the official site but not listed in the エギ・スッテ＞ティップラン category; light casting egi with sinker hanger (released 2025.12). Made in China. ¥1,200 excl. tax. 2027-01-02: 2027年新色 #16〜#20 を追加（2027年3月発売予定）。JAN表では3.5号18gのみ。",
    "discontinued": false
   }
  ],

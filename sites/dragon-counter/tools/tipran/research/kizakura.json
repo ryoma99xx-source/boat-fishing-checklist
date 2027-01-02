@@ -1,0 +1,46 @@
+{
+ "maker": "キザクラ",
+ "egis": [
+  {
+   "series": "Egibow AORI TR",
+   "url": "https://kz-kizakura.com/product/product-25610/",
+   "sizes": [
+    {
+     "size": "3.0",
+     "weights": [
+      25
+     ]
+    },
+    {
+     "size": "3.5",
+     "weights": [
+      30
+     ]
+    }
+   ],
+   "colors": [
+    "ムラサキタイガー",
+    "迫真の金アジ",
+    "ナイトパンサー",
+    "ウォーターメロン",
+    "ブルグロピンク",
+    "エビ寄りのイワシ",
+    "ロマンシング・サバ",
+    "とびこからのゆかり",
+    "ファイアバーニング",
+    "ベッカフィーコ",
+    "マジョブルー",
+    "ゴーストパープル",
+    "酔いどれレッド",
+    "ブルーオファー",
+    "マシマシケイムラ"
+   ],
+   "note": "2027-01-02 追加。公式ページは号数ごと（3.0号25g・3.5号30g）、全15色が両サイズ。公式の色名の先頭の番号（01.〜28.）は外した。",
+   "discontinued": false
+  }
+ ],
+ "sources": [
+  "https://kz-kizakura.com/product/product-25610/",
+  "https://kz-kizakura.com/product/egibow-aori-tr/"
+ ]
+}
